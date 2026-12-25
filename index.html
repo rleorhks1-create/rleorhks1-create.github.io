@@ -1,0 +1,3767 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>키즈라라 코스 플래너</title>
+<style>
+  :root {
+    --bg: #9abde0;
+    --card: #ffffff;
+    --ink: #1e2630;
+    --muted: #4b5868;
+    --line: #9cb4cf;
+    --accent: #ff624c;
+    --accent-dark: #d9432f;
+    --accent-soft: #ffe2dd;
+    --mint: #169a76;
+    --mint-soft: #daf5ed;
+    --sky: #2573c7;
+    --sky-soft: #deedff;
+    --amber: #d48207;
+    --amber-soft: #fff0c7;
+    --lavender: #6c4bc2;
+    --lavender-soft: #eae2ff;
+    --danger: #cf3535;
+    --danger-soft: #fde2e2;
+    --shadow: 0 12px 26px rgba(18, 42, 72, 0.22);
+    --shadow-sm: 0 6px 16px rgba(18, 42, 72, 0.17);
+    --radius: 20px;
+    --font-title: 'Jua', 'Pretendard', system-ui, sans-serif;
+    --font-body: 'Pretendard', system-ui, -apple-system, sans-serif;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.45;
+    overflow-x: hidden;
+  }
+
+  body {
+    background:
+      radial-gradient(circle at 8% 0%, #6e9fd4 0%, transparent 45%),
+      radial-gradient(circle at 92% 8%, #6ec2ae 0%, transparent 42%),
+      radial-gradient(circle at 82% 92%, #9d86db 0%, transparent 46%),
+      linear-gradient(180deg, #83add8 0%, #9abce0 50%, #b3a4df 100%);
+    min-height: 100vh;
+    padding-bottom: calc(92px + env(safe-area-inset-bottom));
+  }
+  .labeled-box {
+    position: relative;
+    margin-top: 14px;
+  }
+  .box-tab-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0 0 -1px 12px;
+    padding: 5px 12px;
+    border-radius: 12px 12px 0 0;
+    font-family: var(--font-title);
+    font-size: 13.5px;
+    font-weight: 400;
+    letter-spacing: 0.1px;
+    color: #ffffff;
+    box-shadow: 0 -2px 8px rgba(18, 42, 72, 0.12);
+    position: relative;
+    z-index: 2;
+  }
+  .box-tab-label.lbl-mint { background: #148f6e; }
+  .box-tab-label.lbl-sky { background: #236cbe; }
+  .box-tab-label.lbl-slate { background: #4f6278; }
+  .box-tab-label.lbl-coral { background: #df523f; }
+  .labeled-box > .card,
+  .labeled-box > .sticky-selected {
+    border-top-left-radius: 6px;
+    border: 2px solid #96b0ce;
+    margin-top: 0;
+  }
+  .labeled-box.sticky-wrap {
+    position: sticky;
+    top: 6px;
+    z-index: 25;
+  }
+  .labeled-box.sticky-wrap > .sticky-selected {
+    position: static;
+    border-color: #148f6e;
+    box-shadow: 0 8px 20px rgba(20, 90, 72, 0.2);
+  }
+  .labeled-box.sky-wrap > .card {
+    border-color: #236cbe;
+  }
+  .mascot-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: center 22%;
+    border: 2px solid #ffffff;
+    box-shadow: 0 3px 8px rgba(24, 52, 86, 0.22);
+    background: #cfe5f8;
+    flex-shrink: 0;
+  }
+  .mascot-banner {
+    width: 100%;
+    max-height: 148px;
+    object-fit: cover;
+    object-position: center 42%;
+    border-radius: 16px;
+    border: 2px solid #ffffff;
+    box-shadow: 0 4px 12px rgba(24, 52, 86, 0.14);
+    display: block;
+    margin-bottom: 10px;
+    background: #d6e7f7;
+  }
+  .hero-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .app-shell {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 12px 13px 0;
+  }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(135deg, #fff5e8 0%, #ffecea 55%, #eef7ff 100%);
+    border: 1.5px solid #f4dfd2;
+    border-radius: 22px;
+    padding: 14px 14px 12px;
+    box-shadow: var(--shadow);
+    margin-bottom: 10px;
+  }
+  .hero-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .hero-title {
+    margin: 0;
+    font-family: var(--font-title);
+    font-size: 22px;
+    font-weight: 400;
+    color: #2f2621;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .date-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+    background: rgba(255,255,255,0.92);
+    border: 1.5px solid #f0e1d1;
+    border-radius: 14px;
+    padding: 7px 10px;
+    flex-wrap: wrap;
+  }
+  .date-input {
+    font-family: var(--font-body);
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ink);
+    background: #fff9f2;
+    border: 1.5px solid #e7d5c2;
+    border-radius: 10px;
+    padding: 5px 8px;
+  }
+  .day-status-pill {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .ds-open-wknd { background: var(--mint-soft); color: #156b54; }
+  .ds-open-wkdy { background: var(--sky-soft); color: #1f5f9f; }
+  .ds-closed { background: var(--danger-soft); color: var(--danger); }
+  .closed-banner {
+    background: var(--danger-soft);
+    border: 1.5px solid #f0b8b8;
+    color: #8f2222;
+    border-radius: 16px;
+    padding: 13px;
+    font-size: 13.5px;
+    margin-bottom: 10px;
+    text-align: center;
+    font-weight: 700;
+  }
+  .camp-banner {
+    background: var(--sky-soft);
+    border: 1.5px solid #c3ddf6;
+    color: #1c5791;
+    border-radius: 14px;
+    padding: 8px 12px;
+    font-size: 12.5px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .source-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(255,255,255,0.88);
+    border: 1px solid #ebd8c6;
+    border-radius: 999px;
+    padding: 3px 9px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #6b584b;
+    white-space: nowrap;
+  }
+
+  .hero-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .ctrl-box {
+    background: rgba(255,255,255,0.94);
+    border: 1.5px solid #f0e1d1;
+    border-radius: 15px;
+    padding: 9px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+  }
+  .ctrl-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .lala-row, .time-row { display: flex; align-items: center; gap: 5px; }
+  .lala-btn {
+    width: 34px; height: 34px; min-width: 34px;
+    border: 1.5px solid #ead8c5;
+    background: #fff9f2;
+    color: var(--ink);
+    border-radius: 10px;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .lala-btn:active { transform: scale(0.93); }
+  .lala-val {
+    flex: 1; min-width: 0;
+    text-align: center;
+    font-family: var(--font-title);
+    font-size: 19px;
+    color: #c96800;
+    background: #fff7e6;
+    border: 1.5px solid #f4dcb0;
+    border-radius: 10px;
+    padding: 3px 2px;
+    width: 100%;
+  }
+  .time-input {
+    flex: 1; min-width: 0;
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    background: var(--sky-soft);
+    border: 1.5px solid #cfe3f8;
+    border-radius: 10px;
+    padding: 6px 4px;
+    text-align: center;
+  }
+  .mini-now-btn {
+    border: none;
+    background: var(--sky);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 8px 9px;
+    border-radius: 10px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .mini-now-btn:active { transform: scale(0.94); }
+
+  /* Notice banner */
+  .notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    background: var(--amber-soft);
+    border: 1.5px solid #f4dda6;
+    color: #6b490c;
+    border-radius: 15px;
+    padding: 9px 12px;
+    font-size: 12.5px;
+    margin-bottom: 10px;
+  }
+  .notice strong { color: #543705; }
+
+  /* Section Card */
+  .card {
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius);
+    padding: 13px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 11px;
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 9px;
+    flex-wrap: wrap;
+  }
+  .card-title {
+    margin: 0;
+    font-family: var(--font-title);
+    font-size: 17.5px;
+    font-weight: 400;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .count-pill {
+    display: inline-flex;
+    align-items: center;
+    background: var(--mint);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  .pill-btn {
+    border: 1.5px solid var(--line);
+    background: #fff9f2;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .pill-btn.danger {
+    color: var(--danger);
+    border-color: #f3c8c8;
+    background: var(--danger-soft);
+  }
+  .pill-btn.primary {
+    color: #fff;
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+  .pill-btn:active { transform: scale(0.95); }
+
+  /* Chips */
+  .filter-row, .chip-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 9px;
+  }
+  .chip {
+    border: 1.5px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .chip.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: #a63428;
+  }
+  .chip.mint-active {
+    background: var(--mint-soft);
+    border-color: var(--mint);
+    color: #166a54;
+  }
+  .chip:active { transform: scale(0.96); }
+
+  /* Slot Cards */
+  .slot-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .slot-card {
+    width: 100%;
+    text-align: left;
+    border: 2px solid #c5d4e5;
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 11px 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 4px 12px rgba(24, 52, 86, 0.11);
+    color: var(--ink);
+    font-family: var(--font-body);
+  }
+  .slot-card:active { transform: scale(0.985); }
+  .slot-card.recommended {
+    border: 2px solid #ff9d8f;
+    background: linear-gradient(180deg, #ffffff 0%, #fff1ee 100%);
+    box-shadow: 0 5px 14px rgba(221, 78, 60, 0.14);
+  }
+  .slot-card.unaffordable {
+    opacity: 0.72;
+    background: #faf8f6;
+    border-style: dashed;
+  }
+  .slot-left { flex: 1; min-width: 0; }
+  .slot-time-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 3px;
+  }
+  .slot-time {
+    font-family: var(--font-title);
+    font-size: 16px;
+    color: #2f2621;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .b-earn { background: var(--mint-soft); color: #156b54; }
+  .b-spend { background: var(--accent-soft); color: #a8372b; }
+  .b-gap { background: var(--sky-soft); color: #2465a6; }
+  .b-tight { background: var(--amber-soft); color: #8c5a06; }
+  .b-small { background: var(--danger-soft); color: #9c2b2b; }
+  .b-parent { background: var(--lavender-soft); color: #5b3ca3; }
+  .b-gift { background: #fff0c2; color: #7a5200; }
+  .b-age { background: #f2ece6; color: #61544a; }
+  .b-low { background: #f5dada; color: #8f2222; }
+  .pop-stars {
+    display: inline-flex;
+    align-items: center;
+    font-size: 11px;
+    letter-spacing: -1px;
+    color: #f09c00;
+    background: #fff6de;
+    border: 1px solid #f5dca0;
+    border-radius: 999px;
+    padding: 1px 6px;
+    white-space: nowrap;
+    line-height: 1.3;
+  }
+  .pop-stars .off { color: #dfd1bc; }
+  .b-best { background: var(--accent); color: #fff; }
+  .b-done { background: var(--mint); color: #fff; }
+
+  .slot-name {
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .slot-desc {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .slot-pick-btn {
+    flex-shrink: 0;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 9px 11px;
+    font-weight: 700;
+    font-size: 12.5px;
+    min-width: 54px;
+    text-align: center;
+  }
+  .slot-card.unaffordable .slot-pick-btn { background: #c5b8ae; }
+
+  /* Completed items */
+  .done-list { display: flex; flex-direction: column; gap: 8px; }
+  .done-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 11px;
+    border-radius: 15px;
+    border: 1.5px solid #c7eadf;
+    background: #f6fcf9;
+  }
+  .done-num {
+    width: 26px; height: 26px; min-width: 26px;
+    border-radius: 999px;
+    background: var(--mint);
+    color: #fff;
+    font-family: var(--font-title);
+    font-size: 13.5px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .done-body { flex: 1; min-width: 0; }
+  .done-time { font-size: 12px; font-weight: 700; color: #1a7a61; }
+  .done-name { font-size: 14.5px; font-weight: 700; color: var(--ink); }
+  .done-meta { font-size: 11.5px; color: var(--muted); display: flex; gap: 6px; flex-wrap: wrap; margin-top: 1px; }
+  .cancel-btn {
+    border: 1.5px solid #f0c0c0;
+    background: var(--danger-soft);
+    color: var(--danger);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 8px 10px;
+    border-radius: 11px;
+    cursor: pointer;
+    white-space: nowrap;
+    min-height: 38px;
+  }
+  .cancel-btn:active { transform: scale(0.94); }
+
+  .empty-state {
+    text-align: center;
+    padding: 16px 10px;
+    color: var(--muted);
+    background: #fffaf4;
+    border: 1.5px dashed #e6d4be;
+    border-radius: 15px;
+    font-size: 13px;
+  }
+
+  /* Sticky top selection bar in Planner */
+  .sticky-selected {
+    position: sticky;
+    top: 8px;
+    z-index: 25;
+    background: linear-gradient(135deg, #f3fcf8 0%, #eef7ff 100%);
+    border: 1.5px solid #9fdcc9;
+    border-radius: 18px;
+    padding: 11px 12px;
+    box-shadow: 0 8px 20px rgba(34, 92, 74, 0.12);
+    margin-bottom: 11px;
+  }
+  .sticky-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 7px;
+  }
+  .sticky-chips {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .prev-toggle-btn {
+    width: 100%;
+    border: 1.5px dashed #a8d8c8;
+    background: rgba(255,255,255,0.78);
+    color: #1c6b56;
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 7px 10px;
+    border-radius: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 36px;
+  }
+  .prev-toggle-btn:active { transform: scale(0.98); }
+  .prev-done-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    max-height: 160px;
+    overflow-y: auto;
+  }
+  .done-item.latest {
+    border: 2px solid var(--mint);
+    background: #ffffff;
+    box-shadow: 0 3px 10px rgba(46, 181, 146, 0.14);
+  }
+  @keyframes lalaPop {
+    0% { transform: scale(1); background: #fff7e6; }
+    45% { transform: scale(1.12); background: #ffe5a3; }
+    100% { transform: scale(1); background: #fff7e6; }
+  }
+  .lala-pop { animation: lalaPop 0.35s ease; }
+  .sticky-lala-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #fff4d6;
+    border: 1.5px solid #f0d08a;
+    color: #9e5200;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  /* Planner single-column flow: sticky selected top -> selectable list right below */
+  .planner-flow {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* Recommended Course Cards */
+  .course-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  @media (min-width: 680px) {
+    .course-grid { grid-template-columns: 1fr 1fr; }
+  }
+  .course-card {
+    background: #fff;
+    border: 1.5px solid var(--line);
+    border-radius: 18px;
+    padding: 13px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .course-title {
+    margin: 0;
+    font-family: var(--font-title);
+    font-size: 17.5px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .course-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    background: #fffaf4;
+    border-radius: 13px;
+    padding: 9px 10px;
+    border: 1px solid #f0e3d3;
+  }
+  .course-step {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12.5px;
+    gap: 6px;
+  }
+  .course-actions {
+    display: flex;
+    gap: 6px;
+    margin-top: auto;
+  }
+  .course-apply-btn {
+    flex: 1;
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    cursor: pointer;
+    min-height: 42px;
+  }
+  .course-apply-btn:active { transform: scale(0.97); }
+
+  /* Builder */
+  .text-input {
+    width: 100%;
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 600;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1.5px solid var(--line);
+    background: #fffaf4;
+    color: var(--ink);
+  }
+
+  /* Timetable & Guide */
+  .group-card {
+    background: #fff;
+    border: 1.5px solid var(--line);
+    border-radius: 16px;
+    padding: 0;
+    margin-bottom: 8px;
+    overflow: hidden;
+  }
+  .group-card.open {
+    border-color: #f6b5ac;
+    box-shadow: 0 3px 10px rgba(255, 123, 107, 0.12);
+  }
+  .group-toggle {
+    width: 100%;
+    border: none;
+    background: transparent;
+    padding: 12px 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    text-align: left;
+    color: var(--ink);
+    font-family: var(--font-body);
+    min-height: 52px;
+  }
+  .group-toggle:active { background: #fff7f1; }
+  .group-body {
+    padding: 0 13px 13px;
+    border-top: 1px dashed #f0e3d3;
+  }
+  .group-name { font-family: var(--font-title); font-size: 16.5px; display: flex; align-items: center; gap: 6px; }
+  .group-arrow { font-size: 13px; color: var(--muted); font-weight: 700; margin-left: 2px; }
+  .time-chip-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+  .time-chip {
+    border: 1.5px solid var(--line);
+    background: #fffaf4;
+    color: var(--ink);
+    border-radius: 11px;
+    padding: 7px 9px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    min-height: 42px;
+    display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .time-chip.selected { background: var(--mint-soft); border-color: var(--mint); color: #166a54; }
+  .time-chip.past { opacity: 0.45; }
+  .time-chip small { font-size: 10px; color: var(--muted); }
+
+  .guide-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  @media (min-width: 680px) {
+    .guide-grid { grid-template-columns: 1fr 1fr; }
+  }
+  .guide-card {
+    background: #fff;
+    border: 1.5px solid var(--line);
+    border-radius: 18px;
+    padding: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .guide-title { margin: 0; font-family: var(--font-title); font-size: 17px; }
+  .guide-desc { margin: 0; font-size: 13px; color: #4a3f38; }
+  .guide-next-btn {
+    margin-top: auto;
+    border: none;
+    background: var(--sky-soft);
+    color: #1f5f9f;
+    font-weight: 700;
+    font-size: 12.5px;
+    padding: 10px;
+    border-radius: 12px;
+    cursor: pointer;
+    min-height: 42px;
+  }
+
+  /* Info / Notices / Tickets */
+  .price-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    margin-top: 6px;
+  }
+  .price-table th, .price-table td {
+    border-bottom: 1px solid #f0e4d6;
+    padding: 8px 6px;
+    text-align: right;
+  }
+  .price-table th:first-child, .price-table td:first-child { text-align: left; }
+  .price-table th { background: #fff6ea; color: #6b5340; font-weight: 700; }
+  .discount-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 0;
+    border-bottom: 1px solid #f2e8dc;
+    font-size: 13px;
+  }
+  .discount-item:last-child { border-bottom: none; }
+  .news-item {
+    padding: 9px 0;
+    border-bottom: 1px solid #f2e8dc;
+  }
+  .news-item:last-child { border-bottom: none; }
+  .news-date { font-size: 11px; color: var(--muted); font-weight: 700; }
+  .news-title { font-size: 13.5px; font-weight: 700; color: var(--ink); margin-top: 1px; }
+  .link-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    width: 100%;
+    text-decoration: none;
+    background: var(--sky-soft);
+    color: #1e5b98;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 11px;
+    border-radius: 13px;
+    margin-top: 8px;
+  }
+
+  .pay-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 0;
+    border-bottom: 1px solid #f2e8dc;
+  }
+  .pay-row:last-child { border-bottom: none; }
+  .pay-input {
+    width: 60px;
+    text-align: center;
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 13.5px;
+    padding: 6px 4px;
+    border-radius: 10px;
+    border: 1.5px solid var(--line);
+    background: #fffaf4;
+    color: var(--ink);
+  }
+
+  /* Compact Courses tab while keeping sharp readability */
+  #tab-courses .card { padding: 7px 9px !important; margin-bottom: 5px !important; border-radius: 12px !important; }
+  #tab-courses .card-head { margin-bottom: 4px !important; }
+  #tab-courses .card-title { font-size: 14px !important; }
+  #tab-courses .course-grid { gap: 4px !important; }
+  #tab-courses .course-card { padding: 6px 8px !important; gap: 4px !important; border-radius: 10px !important; }
+  #tab-courses .course-title { font-size: 12.5px !important; }
+  #tab-courses .course-apply-btn { min-height: 30px !important; padding: 4px 8px !important; font-size: 11.5px !important; border-radius: 9px !important; }
+  #tab-courses #builder-chips { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; gap: 3px !important; }
+  #tab-courses #builder-chips .chip { font-size: 9.5px !important; padding: 4px 2px !important; min-height: 26px !important; justify-content: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #tab-courses #my-course-list { margin-top: 6px !important; }
+
+  /* Ultra-compact zero-scroll layout for Records, Timetable, Info tabs */
+  #tab-records .labeled-box { margin-bottom: 5px; padding-top: 8px; }
+  #tab-records .card { padding: 6px 8px; margin-bottom: 4px; border-radius: 11px; }
+  #tab-records .box-tab-label { font-size: 10px; padding: 1.5px 7px; top: 0; }
+  #tab-records .rec-summary-grid { gap: 4px; margin-bottom: 4px; }
+  #tab-records .rec-stat { padding: 3px 2px; border-radius: 8px; }
+  #tab-records .rec-stat strong { font-size: 13.5px; line-height: 1.15; }
+  #tab-records .rec-stat span { font-size: 9px; }
+  #tab-records #rec-today-list { max-height: 98px; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
+  #tab-records #rec-today-list > .empty-state { grid-column: 1 / -1; padding: 8px 10px !important; font-size: 11.5px; }
+  #tab-records .rec-item-row { padding: 3px 6px; margin-bottom: 0; font-size: 10px; border-radius: 7px; flex-wrap: nowrap; white-space: nowrap; overflow: hidden; }
+  #tab-records .rec-item-row .badge { font-size: 9px; padding: 1px 4px; }
+  #tab-records .rec-item-row .pop-stars { display: none; }
+  #tab-records .text-input { padding: 4px 7px; font-size: 11px; min-height: 29px; }
+  #tab-records .insta-preview-wrap { padding: 4px; margin-bottom: 0; border-radius: 10px; }
+  #tab-records #insta-canvas { max-width: 112px; border-radius: 7px; }
+  #tab-records #rec-history-list { max-height: 118px; overflow-y: auto; }
+  #tab-records .hist-card { padding: 5px 7px; margin-bottom: 4px; border-radius: 9px; }
+  #tab-records .hist-chips { margin: 3px 0 4px; gap: 2px; }
+  #tab-records .hist-chip { font-size: 9.5px; padding: 1px 5px; }
+
+  #tab-timetable .card { padding: 6px 8px; margin-bottom: 4px; border-radius: 12px; }
+  #tab-timetable .card-head { margin-bottom: 4px; }
+  #tab-timetable .card-title { font-size: 14px; }
+  #tab-timetable .chip { font-size: 10.5px; padding: 4px 7px; min-height: 26px; }
+  /* Timetable 2-column grid (8 rows total = zero scroll!), expands full width when opened */
+  #tab-timetable #timetable-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    align-items: start;
+  }
+  #tab-timetable #timetable-container > .empty-state,
+  #tab-timetable #timetable-container > .slot-list {
+    grid-column: 1 / -1;
+  }
+  #tab-timetable .group-card {
+    margin-bottom: 0;
+    border-radius: 10px;
+    border-width: 1.5px;
+    min-width: 0;
+  }
+  #tab-timetable .group-card.open {
+    grid-column: 1 / -1;
+  }
+  #tab-timetable .group-toggle {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 3px !important;
+    padding: 7px 8px !important;
+    min-height: 46px !important;
+  }
+  #tab-timetable .group-name {
+    width: 100%;
+    font-size: 11.5px !important;
+    justify-content: space-between;
+  }
+  #tab-timetable .tt-right-meta {
+    width: 100%;
+    justify-content: space-between;
+    gap: 3px;
+  }
+  #tab-timetable .tt-right-meta .badge { font-size: 9.5px; padding: 1.5px 5px; }
+  #tab-timetable .pop-stars { font-size: 9px; padding: 0 3px; }
+
+  #tab-info .card { padding: 6px 8px; margin-bottom: 5px; border-radius: 11px; }
+  #tab-info .card-head { margin-bottom: 3px; }
+  #tab-info .card-title { font-size: 13px; }
+  #tab-info .news-item { display: flex; align-items: baseline; gap: 5px; padding: 2px 0; border-bottom: 1px dashed #e2e8f0; }
+  #tab-info .news-date { font-size: 9.5px; flex-shrink: 0; white-space: nowrap; }
+  #tab-info .news-title { font-size: 10.5px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #tab-info .link-btn { padding: 5px 8px; font-size: 11px; margin-top: 4px; }
+  #tab-info .price-table { margin-top: 3px; font-size: 10.5px; }
+  #tab-info .price-table th, #tab-info .price-table td { padding: 2.5px 3px; }
+  #tab-info .discount-item { padding: 2px 0; font-size: 10.5px; }
+
+  /* Timetable one-line compact styling */
+  #timetable-container .group-toggle {
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 10px 11px !important;
+  }
+  #timetable-container .group-name {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    flex: 1 1 auto;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 13px !important;
+  }
+  #timetable-container .group-name .tt-exp-title {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #timetable-container .tt-right-meta {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  #timetable-container .tt-right-meta .badge {
+    font-size: 10px;
+    padding: 2px 6px;
+    white-space: nowrap;
+  }
+  #timetable-container .pop-stars {
+    font-size: 10px;
+    letter-spacing: -0.5px;
+    padding: 1px 4px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  #timetable-container .slot-time-row,
+  #timetable-container .slot-name,
+  #timetable-container .slot-desc {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex-wrap: nowrap !important;
+  }
+  #timetable-container .slot-name { font-size: 13.5px; }
+  #timetable-container .slot-desc { font-size: 11px; }
+  #timetable-container .slot-time { font-size: 12.5px; }
+  #timetable-container .slot-time-row .badge { font-size: 10px; padding: 2px 5px; }
+  /* Bottom Navigation (6 Tabs) */
+  .tab-bar {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 40;
+    background: rgba(255, 252, 247, 0.97);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1.5px solid var(--line);
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    padding: 5px 4px calc(7px + env(safe-area-inset-bottom));
+  }
+  .tab-bar .tab-btn {
+    font-size: 9.5px;
+    min-height: 46px;
+    padding: 2px 1px;
+    white-space: nowrap;
+  }
+  .tab-bar .tab-btn .t-ic { font-size: 16.5px; }
+  /* Records & Instagram Card Tab */
+  .rec-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+    margin-bottom: 10px;
+  }
+  .rec-stat {
+    background: #f2f7fd;
+    border: 1.5px solid #c3d6eb;
+    border-radius: 13px;
+    padding: 8px 6px;
+    text-align: center;
+  }
+  .rec-stat strong {
+    display: block;
+    font-family: var(--font-title);
+    font-size: 19px;
+    font-weight: 400;
+    color: var(--sky);
+  }
+  .rec-stat span { font-size: 10.5px; font-weight: 700; color: var(--muted); }
+  .rec-item-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #f8fbff;
+    border: 1.5px solid #d4e2f0;
+    border-radius: 12px;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+    font-size: 13px;
+  }
+  .hist-card {
+    background: #ffffff;
+    border: 2px solid #c3d5e8;
+    border-radius: 15px;
+    padding: 11px;
+    margin-bottom: 9px;
+    box-shadow: var(--shadow-sm);
+  }
+  .hist-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 5px;
+    flex-wrap: wrap;
+  }
+  .hist-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 6px 0 8px;
+  }
+  .hist-chip {
+    background: #eef5fc;
+    border: 1px solid #c8dbef;
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .insta-preview-wrap {
+    background: linear-gradient(135deg, #27374d 0%, #3a4f6b 100%);
+    border-radius: 16px;
+    padding: 10px;
+    text-align: center;
+    margin-bottom: 9px;
+  }
+  #insta-canvas {
+    width: 100%;
+    max-width: 320px;
+    height: auto;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    display: inline-block;
+  }
+  /* Welcome / Manual Tab */
+  .welcome-hero {
+    background: linear-gradient(135deg, #ffffff 0%, #eef6ff 60%, #e7f8f2 100%);
+    border: 2px solid #96b0ce;
+    border-radius: 22px;
+    padding: 15px;
+    box-shadow: var(--shadow);
+    margin-bottom: 12px;
+    text-align: center;
+  }
+  .welcome-hero h2 {
+    margin: 6px 0 4px;
+    font-family: var(--font-title);
+    font-size: 21px;
+    font-weight: 400;
+    color: var(--ink);
+  }
+  .welcome-hero p {
+    margin: 0 0 12px;
+    font-size: 13.5px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .manual-step {
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    gap: 11px;
+    align-items: center;
+    background: #ffffff;
+    border: 2px solid #cbd8e6;
+    border-radius: 16px;
+    padding: 10px;
+    margin-bottom: 9px;
+    box-shadow: var(--shadow-sm);
+  }
+  .manual-step-img {
+    width: 96px;
+    height: 96px;
+    border-radius: 13px;
+    object-fit: cover;
+    border: 1.5px solid #d5e2ef;
+    display: block;
+    background: #e4f0fb;
+  }
+  .manual-step-num {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-title);
+    font-size: 12px;
+    color: #fff;
+    background: var(--sky);
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-bottom: 4px;
+  }
+  .manual-step-title {
+    font-family: var(--font-title);
+    font-size: 16px;
+    color: var(--ink);
+    margin-bottom: 3px;
+  }
+  .manual-step-desc {
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.42;
+  }
+  .manual-mini-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .manual-mini-card {
+    background: #f5f9ff;
+    border: 1.5px solid #c5d6e8;
+    border-radius: 14px;
+    padding: 10px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+  .manual-mini-card strong {
+    display: block;
+    font-family: var(--font-title);
+    font-size: 14.5px;
+    font-weight: 400;
+    color: var(--ink);
+    margin-bottom: 3px;
+  }
+  /* Interactive Walkthrough Demo Player */
+  .demo-wrap {
+    background: linear-gradient(180deg, #1b2838 0%, #24374d 100%);
+    border-radius: 20px;
+    padding: 12px;
+    margin-bottom: 12px;
+    color: #fff;
+    box-shadow: 0 8px 20px rgba(18, 42, 72, 0.25);
+  }
+  .demo-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .demo-title {
+    font-family: var(--font-title);
+    font-size: 14.5px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .demo-badge {
+    font-size: 10.5px;
+    font-weight: 700;
+    background: #ff624c;
+    color: #fff;
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+  .demo-phone {
+    position: relative;
+    background: linear-gradient(180deg, #83add8 0%, #9abce0 55%, #b3a4df 100%);
+    border: 3px solid #dbe7f5;
+    border-radius: 18px;
+    padding: 9px;
+    min-height: 214px;
+    overflow: hidden;
+    color: var(--ink);
+  }
+  .demo-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(135deg, #fff8f0 0%, #eef7ff 100%);
+    border: 1.5px solid #f0dfd0;
+    border-radius: 11px;
+    padding: 5px 7px;
+    font-size: 10.5px;
+    font-weight: 700;
+    margin-bottom: 7px;
+    transition: transform .25s ease, box-shadow .25s ease;
+  }
+  .demo-summary.tap-glow {
+    transform: scale(0.97);
+    box-shadow: 0 0 0 3px rgba(255, 98, 76, 0.55);
+  }
+  .demo-tab-lbl {
+    display: inline-block;
+    font-family: var(--font-title);
+    font-size: 10px;
+    color: #fff;
+    padding: 2px 7px;
+    border-radius: 7px 7px 0 0;
+    margin-left: 6px;
+  }
+  .demo-box {
+    background: #ffffff;
+    border: 2px solid #96b0ce;
+    border-radius: 11px;
+    border-top-left-radius: 4px;
+    padding: 7px 8px;
+    margin-bottom: 6px;
+    box-shadow: 0 3px 8px rgba(18, 42, 72, 0.14);
+    font-size: 11px;
+    transition: all .3s ease;
+  }
+  .demo-box.mint { border-color: #148f6e; }
+  .demo-box.sky { border-color: #236cbe; }
+  .demo-slot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #fff;
+    border: 1.5px solid #c5d4e5;
+    border-radius: 9px;
+    padding: 5px 7px;
+    margin-top: 4px;
+    font-size: 10.5px;
+    font-weight: 700;
+    transition: all .25s ease;
+  }
+  .demo-slot.hot {
+    border-color: #ff9d8f;
+    background: #fff2ef;
+  }
+  .demo-slot.tap-glow {
+    transform: scale(0.96);
+    box-shadow: 0 0 0 3px rgba(22, 154, 118, 0.55);
+  }
+  .demo-pick-tag {
+    background: #ff624c;
+    color: #fff;
+    font-size: 9.5px;
+    padding: 2px 6px;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+  .demo-pick-tag.cancel { background: #cf3535; }
+  .demo-cursor {
+    position: absolute;
+    font-size: 23px;
+    pointer-events: none;
+    z-index: 10;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.35));
+    transition: left 0.55s cubic-bezier(.25,.8,.25,1), top 0.55s cubic-bezier(.25,.8,.25,1), transform 0.2s ease;
+  }
+  .demo-cursor.press { transform: scale(0.8); }
+  .demo-caption {
+    margin-top: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #f0f6ff;
+    text-align: center;
+    min-height: 20px;
+  }
+  .demo-progress {
+    height: 4px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 7px 0;
+  }
+  .demo-progress-bar {
+    height: 100%;
+    width: 25%;
+    background: linear-gradient(90deg, #ff8f70, #ffd166);
+    border-radius: 999px;
+    transition: width 0.35s ease;
+  }
+  .demo-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .demo-step-btns {
+    display: flex;
+    gap: 4px;
+  }
+  .demo-sbtn {
+    border: 1px solid rgba(255,255,255,0.3);
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .demo-sbtn.active {
+    background: #fff;
+    color: #1b2838;
+    border-color: #fff;
+  }
+  .demo-bubble-bar {
+    position: relative;
+    background: #fff9db;
+    color: #1d2633;
+    border: 2.5px solid #ffd166;
+    border-radius: 14px;
+    padding: 9px 12px;
+    margin: 0 0 10px;
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1.5;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+  }
+  .demo-bubble-bar::after {
+    content: '';
+    position: absolute;
+    left: 24px;
+    bottom: -9px;
+    width: 14px;
+    height: 14px;
+    background: #fff9db;
+    border-right: 2.5px solid #ffd166;
+    border-bottom: 2.5px solid #ffd166;
+    transform: rotate(45deg);
+  }
+  .demo-bubble-tag {
+    display: inline-block;
+    background: #1d2c3f;
+    color: #ffd166;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 999px;
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+  .demo-hl {
+    display: inline-block;
+    padding: 0 5px;
+    border-radius: 6px;
+    font-weight: 900;
+    margin: 0 1px;
+    white-space: nowrap;
+  }
+  .demo-hl.red { background: #ffe0db; color: #b92818; }
+  .demo-hl.blue { background: #d9ecff; color: #124d94; }
+  .demo-hl.green { background: #d2f5e9; color: #0c694e; }
+  .demo-hl.amber { background: #ffefc2; color: #8c5200; }
+  .demo-fold {
+    background: #eef4fa;
+    border: 1.5px dashed #8da5bf;
+    color: #3f5266;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 4px 7px;
+    border-radius: 8px;
+    margin-top: 5px;
+    text-align: center;
+  }
+  .demo-mini-btn {
+    display: inline-block;
+    border-radius: 6px;
+    padding: 1px 6px;
+    font-size: 9.5px;
+    font-weight: 700;
+  }
+  .demo-mini-btn.del {
+    background: #fde2e2;
+    color: #cf3535;
+    border: 1px solid #f0b0b0;
+  }
+  /* Spotlight Dim Effect */
+  .demo-dim {
+    opacity: 0.32 !important;
+    filter: brightness(0.68) grayscale(0.25) !important;
+    transition: opacity 0.3s ease, filter 0.3s ease;
+  }
+  .demo-focus {
+    opacity: 1 !important;
+    filter: none !important;
+    position: relative;
+    z-index: 6;
+    box-shadow: 0 0 0 3px #ffd166, 0 8px 20px rgba(0, 0, 0, 0.34) !important;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+  }
+  /* Compact Summary Strip (shown on non-setup tabs) */
+  .compact-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 7px;
+  }
+  .summary-strip {
+    width: 100%;
+    border: 1.5px solid #f0dfd0;
+    background: linear-gradient(135deg, #fff8f0 0%, #fff0ed 55%, #eef7ff 100%);
+    border-radius: 14px;
+    padding: 8px 10px;
+    margin-bottom: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    font-family: var(--font-body);
+    color: var(--ink);
+    text-align: left;
+  }
+  .summary-strip:active { transform: scale(0.985); }
+  .summary-items {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    min-width: 0;
+    flex: 1;
+  }
+  .sum-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.92);
+    border: 1px solid #ebd9c8;
+    color: #3a3029;
+    white-space: nowrap;
+  }
+  .sum-pill.sp-lala { color: #b85e00; background: #fff8e8; border-color: #f4dcb0; }
+  .sum-pill.sp-time { color: #1f5f9f; background: #eef6ff; border-color: #c8dff6; }
+  .sum-pill.sp-closed { color: var(--danger); background: var(--danger-soft); border-color: #f0b8b8; }
+  .sum-edit-hint {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--accent-dark);
+    white-space: nowrap;
+    padding: 3px 7px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.85);
+    border: 1px solid #f4c6be;
+  }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font-body);
+    font-size: 10.5px;
+    font-weight: 700;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 2px;
+    min-height: 48px;
+    border-radius: 12px;
+    cursor: pointer;
+    padding: 2px;
+  }
+  .tab-btn .t-ic { font-size: 18px; line-height: 1; }
+  .tab-btn.active { background: var(--accent-soft); color: var(--accent-dark); }
+
+  /* Toast & Modal */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(82px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(16px);
+    background: #362e29;
+    color: #fff;
+    padding: 10px 15px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    z-index: 60;
+    max-width: 92vw;
+    text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .modal-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(40, 30, 22, 0.42);
+    display: none; align-items: center; justify-content: center;
+    padding: 20px; z-index: 70;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 340px;
+    background: #fff;
+    border-radius: 22px;
+    padding: 20px;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.18);
+    text-align: center;
+  }
+  .modal-box h3 { margin: 0 0 8px; font-family: var(--font-title); font-size: 19px; }
+  .modal-box p { margin: 0 0 15px; font-size: 13px; color: var(--muted); }
+  .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .modal-btn {
+    border: none; padding: 11px; border-radius: 13px; font-weight: 700; font-size: 13.5px; cursor: pointer; min-height: 44px;
+  }
+  .modal-btn.cancel { background: #f2ebe3; color: var(--ink); }
+  .modal-btn.confirm { background: var(--danger); color: #fff; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- 상단 타이틀 + 요약 바 (설정·안내 탭 외 모든 화면) -->
+  <div id="compact-top-wrap" class="hidden">
+    <div class="compact-header">
+      <div class="hero-title-wrap">
+        <img class="mascot-avatar" src="mascot.png" alt="키즈라라 친구">
+        <h1 class="hero-title" style="font-size:19px;">키즈라라 코스 플래너</h1>
+      </div>
+      <span class="source-tag" id="source-tag-compact">📅 현장 검증</span>
+    </div>
+    <button type="button" class="summary-strip" id="summary-strip-btn" onclick="switchTab('setup')" aria-label="방문일, 라라페이, 기준 시각 수정하기">
+      <div class="summary-items">
+        <span class="sum-pill" id="sum-date">📅 12/25 · 10~18시</span>
+        <span class="sum-pill sp-lala" id="sum-lala">💰 30라라</span>
+        <span class="sum-pill sp-time" id="sum-time">⏰ 16:40</span>
+      </div>
+      <span class="sum-edit-hint">수정 ▸</span>
+    </button>
+  </div>
+
+  <div id="date-extra-banner"></div>
+
+  <!-- TAB 0 (요약 바 클릭 시): SETUP (방문일 · 라라페이 · 기준 시각 · 유의사항) -->
+  <main id="tab-setup" class="hidden">
+    <header class="hero">
+      <img class="mascot-banner" src="mascot-friends.png" alt="소방관·조종사·셰프 캐릭터 친구들">
+      <div class="hero-top">
+        <div class="hero-title-wrap">
+          <img class="mascot-avatar" src="mascot.png" alt="키즈라라 친구">
+          <h1 class="hero-title">키즈라라 코스 플래너</h1>
+        </div>
+        <span class="source-tag" id="source-tag">📅 현장 시간표</span>
+      </div>
+
+      <!-- 날짜 선택 & 휴관/운영시간 자동 반영 -->
+      <div class="date-bar">
+        <div style="display:flex; align-items:center; gap:6px;">
+          <span style="font-size:12px; font-weight:700; color:var(--muted);">📆 방문일</span>
+          <input class="date-input" id="visit-date-input" type="date" onchange="setVisitDate(this.value)" aria-label="방문 날짜">
+          <button class="pill-btn" type="button" onclick="setTodayDate()">오늘</button>
+        </div>
+        <span class="day-status-pill ds-open-wknd" id="day-status-pill">공휴일 · 10:00~18:00</span>
+      </div>
+
+      <!-- 라라페이 & 기준시각 입력 -->
+      <div class="hero-controls">
+        <div class="ctrl-box">
+          <div class="ctrl-label">
+            <span>💰 현재 라라페이</span>
+            <span id="lala-status-mini" style="color:#1b735b;">종일 30/기본 20</span>
+          </div>
+          <div class="lala-row">
+            <button class="lala-btn" type="button" onclick="adjustBalance(-5)" aria-label="5라라 빼기">-</button>
+            <input class="lala-val" id="balance-input" type="number" inputmode="numeric" value="30" onchange="setBalanceFromInput(this.value)" aria-label="현재 라라페이">
+            <button class="lala-btn" type="button" onclick="adjustBalance(5)" aria-label="5라라 더하기">+</button>
+          </div>
+        </div>
+
+        <div class="ctrl-box">
+          <div class="ctrl-label">
+            <span>⏰ 기준 시각</span>
+            <span id="next-after-label" style="color:var(--sky);">다음 타임</span>
+          </div>
+          <div class="time-row">
+            <input class="time-input" id="base-time-input" type="time" value="16:40" onchange="setBaseTime(this.value)" aria-label="기준 시각">
+            <button class="mini-now-btn" type="button" onclick="setNowTime()">지금</button>
+          </div>
+        </div>
+      </div>
+
+      <button class="pill-btn primary" type="button" onclick="switchTab('planner')" style="width:100%; margin-top:10px; min-height:42px; font-size:14px;">
+        🎯 이 설정으로 플랜 보러 가기 →
+      </button>
+    </header>
+
+    <div class="notice">
+      <span>⚠️</span>
+      <div>
+        <strong>대기줄 먼저 확인!</strong> 시간표가 맞아도 정원 4~5명 체험관이나 인기 체험은 대기줄이 먼저 찰 수 있어요. 줄이 길어 못 했다면 플랜의 선택 칸에서 언제든 <strong>취소</strong>하세요!
+      </div>
+    </div>
+
+    <div class="card" style="font-size:12.5px; color:var(--muted);">
+      <div style="font-weight:700; color:var(--ink); margin-bottom:4px;">💡 사용 팁</div>
+      다른 탭 상단의 <strong>요약 바</strong>를 누르면 언제든 이 설정 화면으로 돌아와 날짜·라라페이·시간을 고칠 수 있어요.
+    </div>
+  </main>
+
+  <!-- TAB 0 (제일 앞): WELCOME + VISUAL MANUAL -->
+  <main id="tab-welcome">
+    <section class="welcome-hero">
+      <img class="mascot-banner" src="mascot-friends.png" alt="키즈라라 캐릭터 친구들" style="max-height:175px; margin-bottom:8px;">
+      <h2>키즈라라에 오신 걸 환영해요!</h2>
+      <p>
+        현장에서 시간표 일일이 찾느라 힘드셨죠?<br>
+        <strong>날짜·라라페이·현재 시간</strong>만 맞추면<br>
+        다음 체험 타임과 인기 별점을 바로 알려 드려요!
+      </p>
+      <button class="pill-btn primary" type="button" onclick="switchTab('setup')" style="width:100%; min-height:44px; font-size:15px;">
+        🎯 지금 바로 플랜 짜러 가기 →
+      </button>
+    </section>
+
+    <div class="labeled-box sky-wrap">
+      <div class="box-tab-label lbl-sky">📖 1분 사용 안내 매뉴얼</div>
+      <section class="card">
+        <!-- 실제 사용화면 자동 재생 시연 플레이어 (영상처럼 보기 쉽게!) -->
+        <div class="demo-wrap">
+          <div class="demo-top">
+            <div class="demo-title">🎬 실제 화면으로 보는 사용 시연 <span class="demo-badge" style="background:#2573c7;">GUIDE</span></div>
+            <span class="demo-sbtn" id="demo-step-counter" style="background:rgba(255,255,255,0.18); cursor:default;">1 / 5</span>
+          </div>
+          <!-- 설명 말풍선: 예시 앱 화면과 완전히 분리된 전용 영역 -->
+          <div class="demo-bubble-bar" id="demo-caption">
+            <span class="demo-bubble-tag">설명</span>위쪽 요약 바를 톡! 누르면 날짜·라라페이·기준 시각 수정 화면으로 이동해요.
+          </div>
+          <div class="demo-phone" id="demo-phone">
+            <div id="demo-screen"></div>
+            <div class="demo-cursor" id="demo-cursor" style="left:75%; top:14%;">👆</div>
+          </div>
+          <div class="demo-progress" style="margin-top:10px;"><div class="demo-progress-bar" id="demo-bar"></div></div>
+          <div style="display:grid; grid-template-columns:1fr 1.4fr; gap:7px; margin-bottom:8px;">
+            <button class="demo-sbtn" id="demo-prev-btn" type="button" onclick="stepDemo(-1)" style="min-height:38px; font-size:13px;">◀ 이전</button>
+            <button class="demo-sbtn" id="demo-next-btn" type="button" onclick="stepDemo(1)" style="min-height:38px; font-size:13px; background:#ff624c; border-color:#ff624c;">다음 ▶</button>
+          </div>
+          <div class="demo-controls" style="flex-direction:column; align-items:stretch; gap:6px;">
+            <div class="demo-step-btns" style="display:grid; grid-template-columns:repeat(6, 1fr); gap:3px; width:100%;">
+              <button class="demo-sbtn active" id="dstep-0" type="button" onclick="setDemoStep(0)" style="font-size:10px; padding:6px 1px; white-space:nowrap; text-align:center;">1.설정</button>
+              <button class="demo-sbtn" id="dstep-1" type="button" onclick="setDemoStep(1)" style="font-size:10px; padding:6px 1px; white-space:nowrap; text-align:center;">2.선택</button>
+              <button class="demo-sbtn" id="dstep-2" type="button" onclick="setDemoStep(2)" style="font-size:10px; padding:6px 1px; white-space:nowrap; text-align:center;">3.다음</button>
+              <button class="demo-sbtn" id="dstep-3" type="button" onclick="setDemoStep(3)" style="font-size:10px; padding:6px 1px; white-space:nowrap; text-align:center;">4.접힘</button>
+              <button class="demo-sbtn" id="dstep-4" type="button" onclick="setDemoStep(4)" style="font-size:10px; padding:6px 1px; white-space:nowrap; text-align:center;">5.취소</button>
+              <button class="demo-sbtn" id="dstep-5" type="button" onclick="setDemoStep(5)" style="font-size:10px; padding:6px 1px; white-space:nowrap; text-align:center;">6.맞춤</button>
+            </div>
+            <button class="demo-sbtn" type="button" onclick="switchTab('planner')" style="background:#169a76; border-color:#169a76; width:100%; padding:8px 0; font-size:12.5px;">직접 해보기 ▸</button>
+          </div>
+        </div>
+
+        <button id="welcome-more-btn" type="button" onclick="toggleWelcomeMore()"
+          style="width:100%; min-height:38px; margin-top:8px; border-radius:12px; background:#f0f6ff; color:#1d4e89; border:2px solid #7eaee0; font-size:13px; font-weight:800; cursor:pointer;">
+          📖 기능별 안내 · 현장 꿀팁 펼쳐보기 ▾
+        </button>
+
+        <div id="welcome-more-panel" class="hidden" style="margin-top:8px;">
+          <div class="manual-mini-grid">
+            <div class="manual-mini-card">
+              <strong>🧩 맞춤코스 만들기</strong>
+              필수 체험만 골라 생성하거나 <b>🏆 최다 체험 생성</b>을 누르면 빈 시간까지 자동 채워 드려요. 세부 일정의 <b>🕒 시간 · 🔄 변경</b>으로 바꾸면 나머지 일정도 자동 재계산되고, 적용하면 예정 목록에 <b style="color:#7a4ed4;">✨ 추천코스</b>로 표시돼요!
+            </div>
+            <div class="manual-mini-card">
+              <strong>📘 체험·시간표</strong>
+              체험관별 설명, 정원, 인기도 별점(★)과 오늘 전체 시간표를 한 번에 볼 수 있어요.
+            </div>
+            <div class="manual-mini-card">
+              <strong>↩️ 언제든 취소</strong>
+              인기 체험 대기줄이 너무 길어 못 탔다면 상단 목록에서 <b>취소</b>하면 라라페이가 복구돼요.
+            </div>
+            <div class="manual-mini-card">
+              <strong>📢 공지·요금</strong>
+              휴관일·입장권 요금·할인 혜택과 홈페이지 기준 라라페이 안내·새로고침을 여기서 바로 확인해요.
+            </div>
+          </div>
+          <div class="notice" style="margin-top:8px;">
+            <span>💡</span>
+            <div>
+              <strong>현장 꿀팁!</strong> 아이가 직접 줄을 서야 하므로 정원 4~5명·별 5개 체험(소방서·치즈·아이스크림·조종사)은 먼저 노려 보세요.
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- TAB 1: PLANNER (최상단 고정 선택 칸 -> 바로 아래 끝나는 시간 다음 선택 목록) -->
+  <main id="tab-planner" class="hidden">
+    <div class="planner-flow">
+      <!-- 상단 고정: 진행중 & 완료 목록 -->
+      <div class="labeled-box sticky-wrap">
+        <div class="box-tab-label lbl-mint">📌 진행중 &amp; 완료 목록</div>
+        <section class="sticky-selected" id="sticky-selected-box">
+          <div class="sticky-head">
+            <h2 class="card-title" style="font-size:16px;"><span id="done-count-pill" class="count-pill">선택 0개</span> <span id="sticky-lala-pill" class="sticky-lala-pill">💰 30라라</span></h2>
+            <button class="pill-btn danger" type="button" onclick="openResetModal()">전체 비우기</button>
+          </div>
+          <div id="done-list" class="sticky-chips"></div>
+        </section>
+      </div>
+
+      <!-- 바로 아래: OO시간 이후 예정목록 -->
+      <div class="labeled-box sky-wrap">
+        <div class="box-tab-label lbl-sky" id="next-tab-label">⏰ 16:40 이후 예정목록</div>
+        <section>
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title" id="next-title">✨ 지금 바로 선택 가능한 목록</h2>
+              <span id="next-count" class="source-tag">0개</span>
+            </div>
+            <div class="filter-row" style="display:grid; grid-template-columns:repeat(4, 1fr); gap:4px;">
+              <button class="chip active" id="flt-smart" type="button" onclick="setRecFilter('smart')" style="font-size:11px; padding:7px 2px; white-space:nowrap; justify-content:center;">🎯 최적</button>
+              <button class="chip" id="flt-afford" type="button" onclick="setRecFilter('afford')" style="font-size:11px; padding:7px 2px; white-space:nowrap; justify-content:center;">💰 가능</button>
+              <button class="chip" id="flt-earn" type="button" onclick="setRecFilter('earn')" style="font-size:11px; padding:7px 2px; white-space:nowrap; justify-content:center;">➕ 획득</button>
+              <button class="chip" id="flt-all" type="button" onclick="setRecFilter('all')" style="font-size:11px; padding:7px 2px; white-space:nowrap; justify-content:center;">⏰ 시간순</button>
+            </div>
+            <div id="next-list" class="slot-list"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- 빠른 제외 체크 (시간 모를 때) -->
+      <div class="labeled-box">
+        <div class="box-tab-label lbl-slate">✅ 이미 다녀온 체험 빠른 체크</div>
+        <section class="card">
+          <div style="font-size:12px; color:var(--muted); font-weight:700; margin-bottom:7px;">
+            눌러 두면 추천·예정 목록에서 자동으로 제외돼요
+          </div>
+          <div id="quick-done-chips" class="chip-row" style="margin-bottom:0;"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- TAB 2: MY CUSTOM COURSES -->
+  <main id="tab-courses" class="hidden">
+    <div id="course-active-banner-slot"></div>
+    <div class="labeled-box" style="margin-top:4px;">
+      <div class="box-tab-label" style="background:#7a4ed4;">✨ 나만의 맞춤 코스 생성</div>
+      <div class="card" style="background:linear-gradient(155deg, #f6f1ff 0%, #fff6ec 100%); border:2.5px solid #8a64d6; box-shadow:0 6px 18px rgba(102, 58, 179, 0.18);">
+        <div class="card-head">
+          <h2 class="card-title" style="color:#4b2390;">🎯 선택 체험 포함 맞춤 코스 만들기</h2>
+          <span class="source-tag" id="my-course-count" style="background:#fff; border-color:#b89ce8; color:#5a2fa8;">0개 저장</span>
+        </div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <div style="font-size:12px; color:var(--muted); font-weight:700;">꼭 하고 싶은 체험만 골라 주세요 (빈 시간은 자동으로 최적 채움!):</div>
+        <div id="builder-chips" class="chip-row" style="margin-bottom:0;"></div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:4px; flex-wrap:wrap;">
+          <span id="builder-preview" style="font-size:12px; color:var(--sky); font-weight:700;">아직 선택 없음</span>
+          <div style="display:flex; gap:5px; flex-wrap:wrap;">
+            <button class="pill-btn" type="button" onclick="clearBuilder()">선택 해제</button>
+            <button class="pill-btn" type="button" onclick="createMaxCourse()" style="background:#fff4d6; border:1.5px solid #e0a800; color:#6b4e00; font-weight:800;">🏆 최다 체험 생성</button>
+            <button class="pill-btn primary" type="button" onclick="saveCustomCourse()">✨ 코스 만들기</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="my-course-list" class="course-grid" style="margin-top:12px;"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- TAB 3: MERGED GUIDE + TIMETABLE -->
+  <main id="tab-timetable" class="hidden">
+    <div class="card">
+      <div class="card-head" style="margin-bottom:8px;">
+        <h2 class="card-title">📘 체험 안내 · 시간표</h2>
+        <div style="display:flex; gap:4px; flex-wrap:nowrap;">
+          <button class="chip active" id="tt-mode-place" type="button" onclick="setTtMode('place')">체험관별</button>
+          <button class="chip" id="tt-mode-time" type="button" onclick="setTtMode('time')">시간순</button>
+          <button class="chip" id="tt-filter-toggle" type="button" onclick="toggleTtFilterPanel()" style="border-color:#2573c7; color:#1d4e89;">필터 ▾</button>
+        </div>
+      </div>
+      <div id="tt-extra-filters" class="hidden" style="background:#f3f7fc; border:1.5px solid #cbd9ea; border-radius:12px; padding:8px; margin-bottom:9px;">
+        <div class="filter-row" style="margin-bottom:6px;">
+          <button class="chip active" id="cat-all" type="button" onclick="setGuideCat('all')">전체 16</button>
+          <button class="chip" id="cat-용기" type="button" onclick="setGuideCat('용기')">🔥 용기</button>
+          <button class="chip" id="cat-지혜" type="button" onclick="setGuideCat('지혜')">🍀 지혜</button>
+          <button class="chip" id="cat-배려" type="button" onclick="setGuideCat('배려')">💎 배려</button>
+          <button class="chip" id="cat-창의" type="button" onclick="setGuideCat('창의')">✨ 창의</button>
+        </div>
+        <div class="filter-row" style="margin-bottom:0;">
+          <button class="chip active" id="tt-after-now" type="button" onclick="toggleTtOpt('afterNow')">시간순: 이후만</button>
+          <button class="chip" id="tt-hide-done" type="button" onclick="toggleTtOpt('hideDone')">선택 제외</button>
+          <button class="chip" id="tt-only-earn" type="button" onclick="toggleTtOpt('onlyEarn')">버는 체험만</button>
+        </div>
+      </div>
+      <div id="timetable-container"></div>
+    </div>
+  </main>
+
+  <!-- TAB 3.5: RECORDS (오늘 전체 목록 · 방문 기록 저장 · 누적 보기 · 인스타 인증 카드) -->
+  <main id="tab-records" class="hidden">
+    <div class="labeled-box sticky-wrap" style="position:static;">
+      <div class="box-tab-label lbl-mint">📋 오늘 내가 했던 체험 전체</div>
+      <section class="card" style="border-color:#148f6e;">
+        <div class="rec-summary-grid">
+          <div class="rec-stat"><strong id="rec-total-cnt">0개</strong><span>오늘 완료</span></div>
+          <div class="rec-stat"><strong id="rec-balance-val" style="color:#c96800;">30라라</strong><span>남은 라라페이</span></div>
+          <div class="rec-stat"><strong id="rec-hist-cnt" style="color:var(--lavender);">0회</strong><span>누적 방문</span></div>
+        </div>
+        <div id="rec-today-list"></div>
+
+        <div style="margin-top:6px; padding-top:6px; border-top:1.5px dashed #cbd8e6; display:flex; flex-direction:column; gap:5px;">
+          <div style="display:grid; grid-template-columns:1fr 1.4fr; gap:5px;">
+            <input class="text-input" id="rec-kid-name" type="text" placeholder="아이 이름 (예: 첫째·둘째)" maxlength="20">
+            <input class="text-input" id="rec-memo" type="text" placeholder="한 줄 메모" maxlength="40">
+          </div>
+          <button class="pill-btn primary" type="button" onclick="saveTodayRecord()" style="width:100%; min-height:36px; font-size:12.5px;">
+            💾 오늘 방문 기록 저장하기 (누적)
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <div class="labeled-box">
+      <div class="box-tab-label lbl-coral">📸 인스타 인증 카드 만들기</div>
+      <section class="card" style="border-color:#df523f;">
+        <div style="display:grid; grid-template-columns:auto 1fr; gap:8px; align-items:center;">
+          <div class="insta-preview-wrap" style="margin-bottom:0;">
+            <canvas id="insta-canvas" width="1080" height="1350"></canvas>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:6px;">
+            <button class="pill-btn primary" type="button" onclick="downloadInstaCard()" style="min-height:38px; font-size:12px; background:#e1306c; border-color:#e1306c; width:100%;">
+              ⬇️ 이미지 저장 / 공유
+            </button>
+            <div style="font-size:10.5px; font-weight:700; color:var(--muted);">#️⃣ 해시태그 (길게 눌러 복사)</div>
+            <textarea id="insta-tags-box" class="text-input" rows="3" readonly style="font-size:11px; line-height:1.35; resize:none;"></textarea>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="labeled-box">
+      <div class="box-tab-label lbl-slate">🗂️ 지난 방문 기록 (계속 저장됨)</div>
+      <section class="card">
+        <div id="rec-history-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- TAB 5: INFO (공지사항 + 입장권/할인 + 홈페이지 기준 라라페이 안내) -->
+  <main id="tab-info" class="hidden">
+    <div class="card" style="padding:6px 9px; background:linear-gradient(135deg,#eef6ff 0%,#f5f0ff 100%); border-color:#8cb3dc;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <div style="min-width:0;">
+          <div style="font-size:12px; font-weight:800; color:#1d4e89;">🔄 공지·요금 기준</div>
+          <div id="info-updated-at" style="font-size:10px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">반영 기준: 2026-12-25 · 공식 홈페이지</div>
+        </div>
+        <button class="pill-btn primary" type="button" onclick="refreshInfoPanel()" style="min-height:30px; padding:4px 10px; font-size:11px; flex-shrink:0;">
+          🔄 새로고침
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">📢 홈페이지 공지사항</h2>
+        <span class="source-tag">kidslala.co.kr</span>
+      </div>
+      <div class="news-item">
+        <div class="news-date">2026-12-22</div>
+        <div class="news-title">🎄 화순 크리스마스 특별 행사 & 대형 트리 · 네이버 영수증 리뷰 이벤트</div>
+      </div>
+      <div class="news-item">
+        <div class="news-date">2026-06-26</div>
+        <div class="news-title">❄️ 2027.1.6~2.26 겨울방학 직업 탐험 캠프 운영 안내 (매주 수·목·금)</div>
+      </div>
+      <div class="news-item">
+        <div class="news-date">2026-06-30</div>
+        <div class="news-title">🏨 중흥 골드스파&리조트 + 화순 키즈라라 콜라보 패키지 안내</div>
+      </div>
+      <div class="news-item">
+        <div class="news-date">2026-05-22 (2026.6.1~ 시행)</div>
+        <div class="news-title">🗓️ 정기 휴관일 변경: 매주 월·화요일 휴관 (평일 수~금 10:00~15:00 / 주말·공휴일 10:00~18:00)</div>
+      </div>
+      <div class="news-item">
+        <div class="news-date">2025-10-31</div>
+        <div class="news-title">👶 영유아체험관(윌리코키) 평일 예약제 운영 변경 안내</div>
+      </div>
+      <a class="link-btn" href="https://www.kidslala.co.kr/" target="_blank" rel="noopener">🌐 키즈라라 공식 홈페이지 열기</a>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">🎟️ 입장권 요금 · 할인 정보</h2>
+        <span class="source-tag">참고 안내</span>
+      </div>
+      <div style="font-size:12px; color:var(--muted); margin-bottom:4px;">
+        어린이 직업체험관 기준 (평일 수~금 10:00~15:00 · 주말/공휴일 10:00~18:00 · 월·화 휴관 · 주차 무료 · 1600-7953)
+      </div>
+      <table class="price-table">
+        <thead>
+          <tr><th>권종</th><th>소인(주중/주말)</th><th>대인(주중/주말)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>기본(4시간)</td><td>35,000 / 38,000원</td><td>15,000 / 17,000원</td></tr>
+          <tr><td>종일권</td><td>53,000 / 57,000원</td><td>15,000 / 17,000원</td></tr>
+          <tr><td>오후권(2시간)</td><td>18,000 / 20,000원</td><td>8,000 / 9,000원</td></tr>
+          <tr><td>2시간 연장(소인)</td><td colspan="2">15,000원 (4시간권 구매자 한정)</td></tr>
+        </tbody>
+      </table>
+
+      <div style="margin-top:10px; font-weight:700; font-size:13px;">🏷️ 주요 할인 (중복 불가 · 증빙 지참)</div>
+      <div class="discount-item"><span>네이버 사전예약 (방문 1시간 전 구매)</span><strong style="color:var(--accent-dark);">10% 할인</strong></div>
+      <div class="discount-item"><span>광주은행 키즈라라 제휴카드 (현장)</span><strong style="color:var(--accent-dark);">30% 할인</strong></div>
+      <div class="discount-item"><span>화순군민 (신분증·등본)</span><strong style="color:var(--accent-dark);">30% 할인</strong></div>
+      <div class="discount-item"><span>다자녀(3자녀↑ 셋째부터) · 장애인 · 경로</span><strong style="color:var(--accent-dark);">50% 할인</strong></div>
+      <div class="discount-item"><span>48개월 미만 (직업체험 불가, 무료입장)</span><strong style="color:#156b54;">100% 무료</strong></div>
+      <div style="margin-top:8px; font-size:11.5px; color:var(--muted);">
+        ※ 라라페이 지급: 종일권 30라라 · 4시간/2시간권 20라라 · 2시간 연장 +10라라. 변동 시 공식 홈페이지/현장 확인!
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Bottom Navigation (6 Tabs) -->
+<nav class="tab-bar" aria-label="메뉴">
+  <button class="tab-btn active" id="nav-welcome" type="button" onclick="switchTab('welcome')">
+    <span class="t-ic">👋</span><span>안내</span>
+  </button>
+  <button class="tab-btn" id="nav-planner" type="button" onclick="switchTab('planner')">
+    <span class="t-ic">🎯</span><span>플랜</span>
+  </button>
+  <button class="tab-btn" id="nav-courses" type="button" onclick="switchTab('courses')">
+    <span class="t-ic">🧩</span><span>맞춤코스</span>
+  </button>
+  <button class="tab-btn" id="nav-records" type="button" onclick="switchTab('records')">
+    <span class="t-ic">📸</span><span>기록</span>
+  </button>
+  <button class="tab-btn" id="nav-timetable" type="button" onclick="switchTab('timetable')">
+    <span class="t-ic">📘</span><span>체험·시간표</span>
+  </button>
+  <button class="tab-btn" id="nav-info" type="button" onclick="switchTab('info')">
+    <span class="t-ic">📢</span><span>공지·요금</span>
+  </button>
+</nav>
+
+<div id="toast" class="toast"></div>
+
+<div id="reset-modal" class="modal-backdrop">
+  <div class="modal-box">
+    <h3>선택 목록을 비울까요?</h3>
+    <p>상단에 담아 둔 선택 체험이 초기화되고, 자동 반영된 라라페이도 함께 되돌아가요.</p>
+    <div class="modal-actions">
+      <button class="modal-btn cancel" type="button" onclick="closeResetModal()">취소</button>
+      <button class="modal-btn confirm" type="button" onclick="confirmReset()">비우기</button>
+    </div>
+  </div>
+</div>
+
+<div id="lala-warn-modal" class="modal-backdrop">
+  <div class="modal-box">
+    <h3>💰 라라페이가 부족해요!</h3>
+    <p id="lala-warn-text">이 체험을 하려면 라라페이가 더 필요해요.</p>
+    <div class="modal-actions">
+      <button class="modal-btn cancel" type="button" onclick="closeLalaWarn()">닫기</button>
+      <button class="modal-btn confirm" style="background:var(--mint);" type="button" onclick="goEarnFilter()">버는 체험 보기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const EXPERIENCES = [
+  { id:'fire', name:'소방서', icon:'🚒', job:'소방관', cat:'용기', duration:25, capacity:8, defaultPay:5, confirmedPay:true, pop:5, ageNote:'5세 이상 인기', gift:'',
+    desc:'소방복을 입고 화재 진압 교육을 받은 뒤, 소방차를 타고 출동해 물 대포로 불을 끄는 대표 인기 체험이에요.',
+    breaks:['12:30~13:00','17:00~17:30'],
+    slots:[['10:00','10:25'],['10:30','10:55'],['11:00','11:25'],['11:30','11:55'],['12:00','12:25'],['13:00','13:25'],['13:30','13:55'],['14:00','14:25'],['14:30','14:55'],['15:00','15:25'],['15:30','15:55'],['16:00','16:25'],['16:30','16:55'],['17:30','17:55']] },
+  { id:'police', name:'경찰서', icon:'👮', job:'경찰관', cat:'용기', duration:25, capacity:6, defaultPay:5, confirmedPay:false, pop:4, ageNote:'인기 역할놀이', gift:'',
+    desc:'경찰 제복을 입고 사건 해결과 순찰 임무를 수행하며, 잃어버린 물건을 찾고 시민 안전을 지켜요.',
+    breaks:['11:45~12:15','16:20~16:50'],
+    slots:[['10:00','10:25'],['10:35','11:00'],['12:15','12:40'],['12:50','13:15'],['14:00','14:25'],['14:35','15:00'],['15:45','16:10'],['16:50','17:15']] },
+  { id:'rescue', name:'응급구조센터', icon:'🚑', job:'응급구조사', cat:'용기', duration:20, capacity:4, defaultPay:5, confirmedPay:false, pop:3, ageNote:'정원 4명(소수)', gift:'',
+    desc:'위급 상황에서 사람을 돕는 응급처치와 구조 활동을 배워요. 일상생활에도 꼭 필요한 안전 지식을 익혀요.',
+    breaks:['13:00~13:30','15:15~15:45'],
+    slots:[['10:00','10:20'],['10:25','10:45'],['10:50','11:10'],['11:20','11:40'],['11:45','12:05'],['12:10','12:30'],['12:35','12:55'],['13:30','13:50'],['13:55','14:15'],['14:25','14:45'],['14:50','15:10'],['15:45','16:05'],['16:15','16:35'],['16:40','17:00'],['17:05','17:25'],['17:35','17:55']] },
+  { id:'csi', name:'과학수사대', icon:'🕵️', job:'과학수사요원', cat:'지혜', duration:25, capacity:6, defaultPay:5, confirmedPay:false, pop:3, ageNote:'탐구형 체험', gift:'',
+    desc:'사건 현장의 단서를 찾고 과학적 방법으로 범인을 추리하며 과학수사요원이 되어 보는 체험이에요.',
+    breaks:[],
+    slots:[['11:10','11:35'],['13:25','13:50'],['15:10','15:35'],['17:25','17:50']] },
+  { id:'dino', name:'공룡 연구소', icon:'🦖', job:'고생물학자', cat:'지혜', duration:30, capacity:6, defaultPay:-5, confirmedPay:true, pop:4, ageNote:'모래 발굴', gift:'',
+    desc:'도구를 이용해 모래 속에 숨겨진 공룡 화석을 발굴하고, 뼈를 맞춰 보며 공룡을 탐구해요.',
+    breaks:[],
+    slots:[['10:50','11:20'],['12:25','12:55'],['13:55','14:25'],['15:55','16:25'],['17:30','18:00']] },
+  { id:'cheese', name:'치즈 공방', icon:'🧀', job:'치즈·소시지 요리사', cat:'지혜', duration:30, capacity:8, defaultPay:-15, confirmedPay:true, pop:5, ageNote:'부모동반 타임 있음', gift:'직접 만든 치즈',
+    desc:'치즈를 만들어 크래커와 맛보고 젖소 젖 짜기 체험도 해요. 부모님 동반 타임은 1가족(보호자1+아동최대2명) 기준이에요.',
+    breaks:['12:10~12:40','16:45~17:15'],
+    slots:[['10:05','10:35'],['10:45','11:15','부모동반 4가족'],['11:30','12:00'],['12:40','13:10'],['13:20','13:50'],['14:00','14:30','부모동반 4가족'],['14:45','15:15'],['15:25','15:55'],['16:05','16:35'],['17:15','17:45','부모동반 4가족']] },
+  { id:'joblab', name:'잡(JOB) 연구소', icon:'🧪', job:'진로·직업 연구원', cat:'지혜', duration:30, capacity:8, defaultPay:5, confirmedPay:false, pop:2, ageNote:'정원 8명(여유)', gift:'',
+    desc:'여러 직업의 특성과 나의 흥미를 알아보고 탐색해 보는 키즈라라 연구소 프로그램이에요.',
+    breaks:['12:15~12:45','16:05~16:35'],
+    slots:[['10:10','10:40'],['10:50','11:20'],['11:35','12:05'],['12:45','13:15'],['13:25','13:55'],['14:05','14:35'],['14:45','15:15'],['15:25','15:55'],['16:35','17:05'],['17:15','17:45']] },
+  { id:'travel', name:'여행사', icon:'🧳', job:'여행 플래너', cat:'배려', duration:25, capacity:6, defaultPay:5, confirmedPay:false, pop:3, ageNote:'8세 이상 권장', gift:'🎁 하이하우 인형',
+    desc:'패드를 활용해 나만의 여행 일정을 기획해 보는 여행 플래너 체험! 오늘 현장 안내 기준 하이하우 인형을 드려요.',
+    breaks:['12:10~12:40','15:55~16:25'],
+    slots:[['11:10','11:35'],['11:40','12:05'],['13:15','13:40'],['13:45','14:10'],['15:25','15:50'],['16:25','16:50'],['17:30','17:55']] },
+  { id:'oriental', name:'한방병원', icon:'🌿', job:'한의사', cat:'배려', duration:30, capacity:6, defaultPay:5, confirmedPay:false, pop:2, ageNote:'부모동반 타임 있음', gift:'',
+    desc:'한의사가 되어 진맥과 한방 건강 지식을 배워 봐요. 부모님 동반 타임은 1가족(보호자1+아동최대2명) 3가족씩 운영해요.',
+    breaks:['12:10~12:40','15:55~16:25'],
+    slots:[['10:00','10:30'],['10:35','11:05','부모동반 3가족'],['12:40','13:10'],['14:15','14:45'],['14:50','15:20','부모동반 3가족'],['16:55','17:25','부모동반 3가족']] },
+  { id:'vet', name:'동물병원', icon:'🐶', job:'수의사', cat:'배려', duration:25, capacity:4, defaultPay:5, confirmedPay:false, pop:4, ageNote:'정원 4명(소수)', gift:'',
+    desc:'수의사가 되어 아픈 동물을 진찰하고 치료해 주며 생명의 소중함을 배워요. 정원이 4명이라 빨리 차요.',
+    breaks:['11:35~12:05','16:25~16:55'],
+    slots:[['10:00','10:25'],['10:30','10:55'],['12:40','13:05'],['13:10','13:35'],['14:50','15:15'],['15:20','15:45'],['17:30','17:55']] },
+  { id:'dental', name:'치과병원', icon:'🦷', job:'치과의사·치위생사', cat:'배려', duration:20, capacity:5, defaultPay:5, confirmedPay:false, pop:3, ageNote:'정원 5명(소수)', gift:'',
+    desc:'치과의사와 치위생사가 되어 치아를 검사하고 올바른 양치법과 치료 도구를 체험해요.',
+    breaks:['16:05~16:35'],
+    slots:[['10:35','10:55'],['11:00','11:20'],['12:25','12:45'],['12:55','13:15'],['14:15','14:35'],['15:40','16:00'],['17:05','17:25']] },
+  { id:'pilot', name:'항공 · 조종사', icon:'👨‍✈️', job:'비행기 조종사', cat:'배려', duration:20, capacity:4, defaultPay:-5, confirmedPay:true, pop:5, ageNote:'정원 4명(초인기)', gift:'',
+    desc:'조종사 제복을 입고 모의 조종석에 앉아 비행을 체험한 뒤 비상탈출 슬라이드로 마무리해요.',
+    breaks:['12:40~13:10','17:05~17:35'],
+    slots:[['10:00','10:20'],['10:55','11:15'],['11:45','12:05'],['13:10','13:30'],['14:05','14:25'],['14:55','15:15'],['15:50','16:10'],['16:40','17:00']] },
+  { id:'crew', name:'항공 · 승무원', icon:'✈️', job:'기내 승무원', cat:'배려', duration:20, capacity:6, defaultPay:-5, confirmedPay:true, pop:4, ageNote:'정원 6명', gift:'',
+    desc:'기내 승무원이 되어 안전 안내와 승객 서비스를 배우고 비상탈출 슬라이드를 체험해요.',
+    breaks:['12:40~13:10','17:05~17:35'],
+    slots:[['10:25','10:45'],['11:20','11:40'],['12:10','12:30'],['13:35','13:55'],['14:30','14:50'],['15:20','15:40'],['16:15','16:35'],['17:35','17:55']] },
+  { id:'icecream', name:'아이스크림 공방', icon:'🍦', job:'아이스크림 요리사', cat:'창의', duration:20, capacity:8, defaultPay:-15, confirmedPay:true, pop:5, ageNote:'6세 이상 추천', gift:'아이스크림',
+    desc:'아이스크림을 컵에 담고 토핑으로 예쁘게 꾸며 완성하는 달콤한 체험! 현장 안내에 6세 이상 추천이라고 적혀 있어요.',
+    breaks:['11:35~12:05','17:30~18:00'],
+    slots:[['10:00','10:20'],['10:30','10:50'],['11:05','11:25'],['12:05','12:25'],['12:40','13:00'],['13:10','13:30'],['13:45','14:05'],['14:15','14:35'],['14:50','15:10'],['15:20','15:40'],['15:55','16:15'],['16:25','16:45'],['17:00','17:20']] },
+  { id:'pet', name:'펫부티끄', icon:'🎀', job:'펫디자이너', cat:'창의', duration:25, capacity:8, defaultPay:5, confirmedPay:false, pop:4, ageNote:'여아 인기', gift:'',
+    desc:'펫디자이너가 되어 귀여운 강아지 인형을 고르고 예쁘게 미용·코디하며 꾸며 주는 체험이에요.',
+    breaks:['11:35~12:05','16:25~16:55'],
+    slots:[['11:00','11:25'],['12:05','12:30'],['13:40','14:05'],['14:15','14:40'],['15:50','16:15'],['16:55','17:20']] },
+  { id:'perfume', name:'향수연구소', icon:'🧴', job:'조향사', cat:'창의', duration:25, capacity:8, defaultPay:-10, confirmedPay:true, pop:4, ageNote:'만들기 인기', gift:'나만의 향수',
+    desc:'조향사가 되어 여러 가지 향 오일을 직접 고르고 조합해 나만의 향수를 만들어 가져가요.',
+    breaks:['12:55~13:25','16:55~17:25'],
+    slots:[['10:00','10:25'],['10:35','11:00'],['11:10','11:35'],['11:45','12:10'],['12:20','12:45'],['13:25','13:50'],['14:00','14:25'],['14:35','15:00'],['15:10','15:35'],['15:45','16:10'],['16:20','16:45'],['17:25','17:50']] },
+  // 아래 12곳: 공식 홈페이지(kidslala.co.kr) 등재 체험관 (당일 현장 시간표 사진 미확인)
+  { id:'creator', name:'1인 방송국', icon:'🎥', job:'콘텐츠 크리에이터', cat:'창의', duration:30, capacity:6, defaultPay:5, confirmedPay:false, pop:4, ageNote:'시간표 미확인', scheduleUnverified:true,
+    desc:'콘텐츠 크리에이터가 되어 나만의 개인방송 영상을 직접 기획하고 촬영·진행해 봐요.',
+    breaks:[], slots:[] },
+  { id:'tvstation', name:'TV방송국', icon:'📺', job:'앵커·기상캐스터·기자', cat:'창의', duration:30, capacity:6, defaultPay:5, confirmedPay:false, pop:4, ageNote:'시간표 미확인', scheduleUnverified:true,
+    desc:'방송 스튜디오에서 뉴스 앵커, 기상캐스터, 기자 역할을 맡아 생방송 뉴스를 진행해 봐요.',
+    breaks:[], slots:[] },
+  { id:'dubbing', name:'더빙스튜디오', icon:'🎙️', job:'성우', cat:'창의', duration:30, capacity:4, defaultPay:5, confirmedPay:false, pop:3, ageNote:'시간표 미확인', scheduleUnverified:true,
+    desc:'성우가 되어 애니메이션 캐릭터의 대사와 목소리를 직접 녹음하며 연기해 봐요.',
+    breaks:[], slots:[] },
+  { id:'specialforce', name:'특수부대', icon:'🕶️', job:'특수요원', cat:'용기', duration:20, capacity:4, defaultPay:5, confirmedPay:false, pop:4, ageNote:'시간표 미확인', scheduleUnverified:true,
+    desc:'특수요원이 되어 작전 브리핑을 듣고 임무 수행 코스를 직접 체험해 봐요.',
+    breaks:[], slots:[] },
+  { id:'energyfarm', name:'에너지팜', icon:'⚡', job:'발전소 연구원', cat:'탐구', duration:30, capacity:5, defaultPay:5, confirmedPay:false, pop:3, ageNote:'시간표 미확인', scheduleUnverified:true,
+    desc:'발전소 연구원이 되어 친환경 에너지가 만들어지고 쓰이는 원리를 배워 봐요.',
+    breaks:[], slots:[] },
+  { id:'airobot', name:'AI로봇연구소', icon:'🤖', job:'알버트 독립영웅구하기', cat:'탐구', duration:30, capacity:6, defaultPay:5, confirmedPay:false, pop:4, ageNote:'시간표 미확인', scheduleUnverified:true,
+    desc:'AI 로봇과 함께 미션을 해결하며 인공지능의 원리를 쉽고 재미있게 익혀요.',
+    breaks:[], slots:[] },
+  { id:'arcoding', name:'알버트 AR 코딩', icon:'💻', job:'로봇 코딩 엔지니어', cat:'탐구', duration:30, capacity:6, defaultPay:5, confirmedPay:false, pop:3, ageNote:'시간표 미확인', scheduleUnverified:true,
+    desc:'AR(증강현실)과 코딩 카드로 로봇을 움직이며 코딩 엔지니어가 되어 봐요.',
+    breaks:[], slots:[] },
+  { id:'nts', name:'국세청', icon:'🏛️', job:'국세공무원', cat:'생활', duration:30, capacity:6, defaultPay:5, confirmedPay:false, pop:3, ageNote:'시간표 미확인', scheduleUnverified:true,
+    desc:'어린이 국세공무원이 되어 세금이 우리 사회에 어떻게 쓰이는지 체험해요.',
+    breaks:[], slots:[] },
+  { id:'unesco', name:'유네스코 한국위원회', icon:'🌍', job:'브릿지 사업 연구원', cat:'탐구', duration:30, capacity:8, defaultPay:5, confirmedPay:false, pop:3, ageNote:'시간표 미확인', scheduleUnverified:true,
+    desc:'브릿지 사업 연구원이 되어 세계 친구들을 돕는 나눔과 국제협력을 배워요.',
+    breaks:[], slots:[] },
+  { id:'bank', name:'은행', icon:'🏦', job:'은행원', cat:'생활', duration:30, capacity:6, defaultPay:5, confirmedPay:false, pop:4, ageNote:'시간표 미확인', scheduleUnverified:true,
+    desc:'은행원이 되어 입출금과 저축, 라라페이 관리 등 금융 업무를 직접 경험해요.',
+    breaks:[], slots:[] },
+  { id:'beautysalon', name:'뷰티살롱', icon:'💄', job:'뷰티아티스트', cat:'창의', duration:20, capacity:5, defaultPay:-5, confirmedPay:false, pop:4, ageNote:'시간표 미확인', scheduleUnverified:true,
+    desc:'뷰티아티스트가 되어 헤어·메이크업·네일 등 멋진 스타일링을 체험해 봐요.',
+    breaks:[], slots:[] },
+  { id:'webtoon', name:'웹툰창작실', icon:'🎨', job:'웹툰작가', cat:'창의', duration:30, capacity:6, defaultPay:5, confirmedPay:false, pop:3, ageNote:'시간표 미확인', scheduleUnverified:true,
+    desc:'웹툰작가가 되어 나만의 캐릭터와 이야기로 짧은 만화를 직접 그려 봐요.',
+    breaks:[], slots:[] }
+];
+
+function renderPopStars(score) {
+  const n = Math.max(1, Math.min(5, score || 3));
+  return `<span class="pop-stars" aria-label="인기도 ${n}점">${'★'.repeat(n)}<span class="off">${'★'.repeat(5 - n)}</span></span>`;
+}
+
+const EXP_MAP = Object.fromEntries(EXPERIENCES.map(e => [e.id, e]));
+
+const COURSE_THEMES = [
+  { id:'max_all', title:'🏆 최다 체험 풀코스', desc:'지금 시각부터 마감까지 겹치지 않게 가장 많이 타는 루트!', filter: () => true, bonus: () => 0 }
+];
+
+function setCourseTimeFilter(v) {
+  state.courseTimeFilter = v;
+  renderCourses();
+}
+function setCourseStyleFilter(v) {
+  state.courseStyleFilter = v;
+  renderCourses();
+}
+
+// 현재 시각 · 라라페이 · 제외 목록 · 시간대/스타일 필터 기준으로 전 구간(중간 빈 시간 포함) 최다 체험 계산!
+function buildOptimalCourse(theme, startMin, startBalance, excludedSet) {
+  const dayInfo = getDayInfo(state.visitDate);
+  const closeMin = dayInfo.isClosed ? startMin : dayInfo.closeMin;
+  const tFilter = state.courseTimeFilter || 'all';
+  const sFilter = state.courseStyleFilter || 'all';
+  const effStart = (tFilter === 'pm') ? Math.max(startMin, 13 * 60) : startMin;
+  const effClose = (tFilter === 'am') ? Math.min(closeMin, 13 * 60) : closeMin;
+
+  const chosen = [];
+  const used = new Set(excludedSet);
+  const overlaps = (sMin, eMin) => chosen.some(c => !(eMin <= c.sMin || sMin >= c.eMin));
+
+  // 전 구간에서 겹치지 않는 가장 빨리 끝나는 타임 우선(최다 개수 보장), 동률일 때 테마 보너스·라라페이 우대
+  let bal = startBalance;
+  for (let step = 0; step < 16; step++) {
+    let best = null;
+    EXPERIENCES.forEach(exp => {
+      if (used.has(exp.id)) return;
+      const pay = getPay(exp.id);
+      if (bal + pay < 0) return;
+      if (sFilter === 'pop' && (exp.pop || 0) < 4) return;
+      if (sFilter === 'kid' && (exp.id === 'icecream' || (exp.age && exp.age.includes('6세')))) return;
+      if (sFilter === 'earn' && pay < 0) return;
+      exp.slots.forEach(s => {
+        const sMin = toMin(s[0]), eMin = toMin(s[1]);
+        if (sMin < effStart || eMin > effClose || overlaps(sMin, eMin)) return;
+        if (!theme.filter(exp, pay, s[2] || '')) return;
+        const bns = theme.bonus(exp, pay, s[2] || '');
+        if (!best || eMin < best.eMin || (eMin === best.eMin && (bns > best.bns || (bns === best.bns && pay > best.pay)))) {
+          best = { expId: exp.id, start: s[0], end: s[1], note: s[2] || '', sMin, eMin, pay, bns };
+        }
+      });
+    });
+    if (!best) break;
+    chosen.push(best);
+    used.add(best.expId);
+    bal += best.pay;
+  }
+
+  chosen.sort((a, b) => a.sMin - b.sMin);
+  let simBal = startBalance;
+  chosen.forEach(c => { simBal = Math.max(0, simBal + c.pay); });
+  return { picks: chosen, finalBal: simBal };
+}
+
+// 필수 체험(mustIds) + 사용자 지정 교체 타임(pinnedSlots)을 반드시 포함하고, 빈 시간에 나머지 최다 체험을 자동 배치!
+function buildMustIncludeOptimalCourse(mustIds, startMin, startBalance, excludedSet, pinnedSlots = [], variantIdx = 0) {
+  const dayInfo = getDayInfo(state.visitDate);
+  const closeMin = dayInfo.isClosed ? startMin : dayInfo.closeMin;
+  const chosen = []; // {expId, start, end, note, sMin, eMin, pay, isMust, isPinned}
+  const used = new Set(excludedSet);
+  const mustSet = new Set(mustIds);
+
+  const overlaps = (sMin, eMin) => chosen.some(c => !(eMin <= c.sMin || sMin >= c.eMin));
+
+  // 0) 사용자가 '변경'으로 직접 고른 타임 최우선 고정
+  (pinnedSlots || []).forEach(ps => {
+    const exp = EXP_MAP[ps.expId];
+    if (!exp || used.has(ps.expId)) return;
+    const sMin = toMin(ps.start), eMin = toMin(ps.end);
+    if (sMin < startMin || eMin > closeMin || overlaps(sMin, eMin)) return;
+    const pay = getPay(ps.expId);
+    chosen.push({ expId: ps.expId, start: ps.start, end: ps.end, note: ps.note || '', sMin, eMin, pay, isMust: mustSet.has(ps.expId), isPinned: true });
+    used.add(ps.expId);
+  });
+
+  // 1) 필수 체험 배치 (아직 안 들어간 것만, 가장 빠른 겹치지 않는 타임)
+  mustIds.forEach(id => {
+    const exp = EXP_MAP[id];
+    if (!exp || used.has(id)) return;
+    const pay = getPay(id);
+    const slot = exp.slots.find(s => {
+      const sMin = toMin(s[0]), eMin = toMin(s[1]);
+      return sMin >= startMin && eMin <= closeMin && !overlaps(sMin, eMin);
+    });
+    if (slot) {
+      chosen.push({ expId: id, start: slot[0], end: slot[1], note: slot[2] || '', sMin: toMin(slot[0]), eMin: toMin(slot[1]), pay, isMust: true, isPinned: false });
+      used.add(id);
+    }
+  });
+
+  // 2) 빈 시간(사이사이 + 뒤)에 나머지 체험 중 가장 빨리 끝나는 유효 타임을 최대로 채움
+  // variantIdx > 0 이면 같은(또는 가까운) 종료시간 후보 순서를 회전시켜 이전과 다른 조합 생성!
+  let runningBal = startBalance + chosen.reduce((acc, c) => acc + c.pay, 0);
+  for (let step = 0; step < 16; step++) {
+    const cands = [];
+    EXPERIENCES.forEach(exp => {
+      if (used.has(exp.id) || mustSet.has(exp.id)) return;
+      const pay = getPay(exp.id);
+      if (runningBal + pay < 0) return;
+      exp.slots.forEach(s => {
+        const sMin = toMin(s[0]), eMin = toMin(s[1]);
+        if (sMin < startMin || eMin > closeMin || overlaps(sMin, eMin)) return;
+        cands.push({ expId: exp.id, start: s[0], end: s[1], note: s[2] || '', sMin, eMin, pay, isMust: false, isPinned: false });
+      });
+    });
+    if (cands.length === 0) break;
+    cands.sort((a, b) => a.eMin - b.eMin || b.pay - a.pay);
+    const minEnd = cands[0].eMin;
+    // 가장 빨리 끝나는 타임들과 거의 동률(+5분 이내)인 후보 풀에서 variantIdx로 다르게 선택
+    const pool = variantIdx > 0 ? cands.filter(c => c.eMin <= minEnd + 5) : cands.filter(c => c.eMin === minEnd);
+    const pickIdx = variantIdx > 0 ? ((variantIdx * 3 + step * 5) % pool.length) : 0;
+    const best = pool[pickIdx];
+    chosen.push(best);
+    used.add(best.expId);
+    runningBal += best.pay;
+  }
+
+  chosen.sort((a, b) => a.sMin - b.sMin);
+  // 시간순 실제 진행 시 중간에 라라페이가 0 미만으로 떨어지는지 정밀 검증
+  let simBal = startBalance;
+  let minBal = startBalance;
+  chosen.forEach(c => {
+    simBal += c.pay;
+    if (simBal < minBal) minBal = simBal;
+  });
+  const skippedMust = mustIds.filter(id => !chosen.some(c => c.expId === id));
+  return { picks: chosen, finalBal: Math.max(0, simBal), lalaShort: minBal < 0, minBal, skippedMust };
+}
+
+function toggleSwapSlot(courseId, oldExpId, oldStart) {
+  const key = `${courseId}|${oldExpId}|${oldStart}`;
+  state.openSwapKey = (state.openSwapKey === key) ? '' : key;
+  renderCourses();
+}
+
+function getSwapAlternatives(course, picks, targetPick, startMin, excludedSet) {
+  const dayInfo = getDayInfo(state.visitDate);
+  const closeMin = dayInfo.isClosed ? startMin : dayInfo.closeMin;
+  const fixedOthers = picks.filter(p => !(p.expId === targetPick.expId && p.start === targetPick.start));
+  const usedOther = new Set(excludedSet);
+  fixedOthers.forEach(p => { if (p.isMust || p.isPinned) usedOther.add(p.expId); });
+  const mustOrPinned = fixedOthers.filter(p => p.isMust || p.isPinned);
+
+  const alts = [];
+  EXPERIENCES.forEach(exp => {
+    if (exp.id === targetPick.expId || usedOther.has(exp.id)) return;
+    exp.slots.forEach(s => {
+      const sMin = toMin(s[0]), eMin = toMin(s[1]);
+      if (sMin < startMin || eMin > closeMin) return;
+      // 교체 대상 타임과 비슷한 시간대(±25분) 시작 & 필수/고정 타임과 겹치지 않음
+      if (Math.abs(sMin - targetPick.sMin) > 25) return;
+      if (mustOrPinned.some(p => !(eMin <= p.sMin || sMin >= p.eMin))) return;
+      alts.push({ expId: exp.id, name: exp.name, icon: exp.icon, start: s[0], end: s[1], note: s[2] || '', pay: getPay(exp.id), diff: Math.abs(sMin - targetPick.sMin) });
+    });
+  });
+  alts.sort((a, b) => a.diff - b.diff || b.pay - a.pay);
+  // 체험관당 가장 가까운 1개씩만 표시
+  const seen = new Set();
+  return alts.filter(a => {
+    if (seen.has(a.expId)) return false;
+    seen.add(a.expId);
+    return true;
+  }).slice(0, 8);
+}
+
+function applySwapSlot(courseId, oldExpId, newExpId, newStart, newEnd, newNote) {
+  const course = state.customCourses.find(c => c.id === courseId);
+  if (!course) return;
+  if (!Array.isArray(course.pinnedSlots)) course.pinnedSlots = [];
+  // 같은 자리(또는 같은 체험)에 있던 이전 고정 교체 항목 정리 후 새 항목 고정
+  course.pinnedSlots = course.pinnedSlots.filter(ps => ps.expId !== oldExpId && ps.expId !== newExpId);
+  course.pinnedSlots.push({ expId: newExpId, start: newStart, end: newEnd, note: newNote || '' });
+  localStorage.setItem(K_CUSTOM_COURSES, JSON.stringify(state.customCourses));
+  state.openSwapKey = '';
+
+  // 이미 플랜에 적용 중인 코스라면 예정목록의 추천코스 표시도 즉시 함께 재계산!
+  if (state.recPlan && state.recPlan.title === course.title) {
+    const excl = new Set(state.doneQuick);
+    const { picks } = buildMustIncludeOptimalCourse(course.ids, toMin(state.baseTime), state.balance, excl, course.pinnedSlots);
+    state.recPlan = {
+      title: course.title,
+      items: picks.map(p => ({ expId: p.expId, start: p.start, end: p.end, note: p.note || '' }))
+    };
+    localStorage.setItem(K_REC_PLAN, JSON.stringify(state.recPlan));
+  }
+  renderAll();
+  showToast(`🔄 ${EXP_MAP[newExpId]?.name || newExpId}(으)로 바꾸고 나머지 일정을 다시 짰어요!`);
+}
+
+function toggleWelcomeMore() {
+  const panel = document.getElementById('welcome-more-panel');
+  const btn = document.getElementById('welcome-more-btn');
+  if (!panel || !btn) return;
+  const open = panel.classList.toggle('hidden') === false;
+  btn.textContent = open ? '▴ 기능별 안내 · 현장 꿀팁 접기' : '📖 기능별 안내 · 현장 꿀팁 펼쳐보기 ▾';
+}
+
+function toggleCourseDetails(key) {
+  if (!state.openCourseKeys) state.openCourseKeys = [];
+  const i = state.openCourseKeys.indexOf(key);
+  if (i >= 0) state.openCourseKeys.splice(i, 1);
+  else state.openCourseKeys.push(key);
+  renderCourses();
+}
+
+// LocalStorage Keys (항목별 분리)
+const K_BALANCE = 'kidslala_balance_v1';
+const K_COMPLETED = 'kidslala_completed_v2'; // [{expId, start, end, note, payApplied}]
+const K_DONE_QUICK = 'kidslala_done_v1';     // [expId, ...] 시간 없이 완료 체크
+const K_PAY_OVR = 'kidslala_pay_ovr_v1';     // {expId: number}
+const K_BASETIME = 'kidslala_basetime_v1';
+const K_VISITDATE = 'kidslala_visitdate_v1';
+const K_QUICK_PAY = 'kidslala_quick_pay_v1'; // {expId: appliedDelta}
+const K_CUSTOM_COURSES = 'kidslala_custom_courses_v1'; // [{id, title, ids}]
+const K_REC_PLAN = 'kidslala_rec_plan_v1'; // {title, items: [{expId, start, end, note}]}
+const K_HISTORY = 'kidslala_visit_history_v1'; // [{id, date, kidName, memo, items, balance, savedAt}]
+
+const HOLIDAYS = {
+  '2026-12-25': '성탄절',
+  '2027-01-01': '신정',
+  '2027-02-06': '설 연휴',
+  '2027-02-07': '설날 당일',
+  '2027-02-08': '설 연휴',
+  '2027-02-09': '대체공휴일',
+  '2027-03-01': '삼일절',
+  '2027-05-05': '어린이날',
+  '2027-05-13': '부처님오신날',
+  '2027-06-06': '현충일',
+  '2027-08-15': '광복절',
+  '2027-09-14': '추석 연휴',
+  '2027-09-15': '추석 당일',
+  '2027-09-16': '추석 연휴',
+  '2027-10-03': '개천절',
+  '2027-10-09': '한글날',
+  '2027-12-25': '성탄절'
+};
+
+function todayISO() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+function getDayInfo(dateStr) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  const dow = dt.getDay();
+  const holidayName = HOLIDAYS[dateStr] || '';
+  const isSeolChuseok = dateStr === '2027-02-07' || dateStr === '2027-09-15';
+  const isMonTue = dow === 1 || dow === 2;
+  const isWeekend = dow === 0 || dow === 6;
+  const isHoliday = !!holidayName;
+  const isClosed = isSeolChuseok || (isMonTue && !isHoliday);
+  const isExtended = isWeekend || isHoliday;
+  const closeMin = isClosed ? 0 : (isExtended ? 18 * 60 : 15 * 60);
+  const closeStr = isClosed ? '' : (isExtended ? '18:00' : '15:00');
+  const isWinterCamp = dateStr >= '2027-01-06' && dateStr <= '2027-02-26' && [3,4,5].includes(dow) && !isClosed;
+  const dayNames = ['일','월','화','수','목','금','토'];
+  let label = '';
+  if (isSeolChuseok) label = `🚫 ${holidayName} 휴관`;
+  else if (isClosed) label = `🚫 정기 휴관 (${dayNames[dow]})`;
+  else if (isHoliday) label = `${holidayName} · 10:00~18:00`;
+  else if (isWeekend) label = `주말(${dayNames[dow]}) · 10:00~18:00`;
+  else label = `평일(${dayNames[dow]}) · 10:00~15:00`;
+  return { dateStr, dow, dayName: dayNames[dow], holidayName, isClosed, isExtended, closeMin, closeStr, isWinterCamp, label, isVerifiedToday: dateStr === '2026-12-25' };
+}
+
+let state = {
+  balance: loadNum(K_BALANCE, 30),
+  completed: loadJson(K_COMPLETED, []),
+  doneQuick: loadJson(K_DONE_QUICK, []),
+  quickPayMap: loadJson(K_QUICK_PAY, {}),
+  payOverrides: loadJson(K_PAY_OVR, {}),
+  visitDate: localStorage.getItem(K_VISITDATE) || todayISO(),
+  baseTime: localStorage.getItem(K_BASETIME) || defaultNowHHMM(),
+  customCourses: loadJson(K_CUSTOM_COURSES, []),
+  openCourseKeys: [],
+  openSwapKey: '',
+  courseTimeFilter: 'all',
+  courseStyleFilter: 'all',
+  recPlan: loadJson(K_REC_PLAN, { title: '', items: [] }),
+  history: loadJson(K_HISTORY, []),
+  instaRecordId: null, // null = 오늘 현재 목록
+  builderIds: [],
+  recFilter: 'smart',
+  ttMode: 'place',
+  ttOpts: { afterNow: true, hideDone: false, onlyEarn: false },
+  openTtIds: [],
+  guideCat: 'all',
+  tab: 'welcome',
+  showPrevSelected: false
+};
+
+function loadJson(k, fb) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch { return fb; } }
+function loadNum(k, fb) { const v = localStorage.getItem(k); if (v === null || v === '') return fb; const n = Number(v); return Number.isFinite(n) ? n : fb; }
+function defaultNowHHMM() {
+  const d = new Date();
+  return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+}
+function toMin(t) { const [h, m] = t.split(':').map(Number); return h * 60 + m; }
+function getPay(expId) { return EXP_MAP[expId] ? EXP_MAP[expId].defaultPay : 0; }
+function usedSet() {
+  const s = new Set(state.doneQuick);
+  state.completed.forEach(x => s.add(x.expId));
+  return s;
+}
+function nextAfterMin() {
+  if (state.completed.length === 0) return toMin(state.baseTime);
+  const maxEnd = Math.max(...state.completed.map(c => toMin(c.end)));
+  return Math.max(maxEnd, 0);
+}
+function nextAfterHHMM() {
+  if (state.completed.length === 0) return state.baseTime;
+  const maxItem = state.completed.reduce((a, b) => toMin(b.end) > toMin(a.end) ? b : a);
+  return maxItem.end;
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window.__t);
+  window.__t = setTimeout(() => el.classList.remove('show'), 1900);
+}
+
+// Actions
+function adjustBalance(delta) {
+  state.balance = Math.max(0, state.balance + delta);
+  localStorage.setItem(K_BALANCE, String(state.balance));
+  renderAll();
+}
+function setBalanceFromInput(val) {
+  const n = Math.max(0, Math.min(999, parseInt(val, 10) || 0));
+  state.balance = n;
+  localStorage.setItem(K_BALANCE, String(n));
+  renderAll();
+}
+function setVisitDate(val) {
+  if (!val) return;
+  state.visitDate = val;
+  localStorage.setItem(K_VISITDATE, val);
+  const info = getDayInfo(val);
+  renderAll();
+  if (info.isClosed) showToast(`${val}은(는) 키즈라라 휴관일이에요!`);
+  else showToast(`${val} (${info.label}) 기준으로 바꿨어요!`);
+}
+function setTodayDate() {
+  setVisitDate(todayISO());
+}
+
+function setBaseTime(val) {
+  if (!val) return;
+  state.baseTime = val;
+  localStorage.setItem(K_BASETIME, val);
+  renderAll();
+}
+function setNowTime() {
+  state.baseTime = defaultNowHHMM();
+  localStorage.setItem(K_BASETIME, state.baseTime);
+  renderAll();
+  showToast(`지금 시각(${state.baseTime})으로 맞췄어요!`);
+}
+
+function showLalaWarn(exp, pay) {
+  const short = Math.abs(state.balance + pay);
+  document.getElementById('lala-warn-text').innerHTML =
+    `<strong>${exp.icon} ${exp.name}</strong>은(는) <strong>${Math.abs(pay)}라라</strong>가 필요해요.<br>` +
+    `현재 <strong>${state.balance}라라</strong>라서 <strong>${short}라라 부족</strong>해요!<br>` +
+    `버는 체험을 먼저 다녀오면 이용할 수 있어요.`;
+  document.getElementById('lala-warn-modal').classList.add('open');
+}
+function closeLalaWarn() {
+  document.getElementById('lala-warn-modal').classList.remove('open');
+}
+function goEarnFilter() {
+  closeLalaWarn();
+  state.recFilter = 'earn';
+  switchTab('planner');
+  renderPlanner();
+  showToast('➕ 라라페이 버는 체험만 모아 봤어요!');
+}
+
+// 선택하면 바로 완료 칸에 들어가고 라라페이 자동 반영!
+function completeSlot(expId, start, end, note = '') {
+  const exp = EXP_MAP[expId];
+  // 이미 같은 타임이 있으면 취소
+  const existingIdx = state.completed.findIndex(x => x.expId === expId && x.start === start);
+  if (existingIdx >= 0) {
+    cancelCompleted(existingIdx);
+    return;
+  }
+  const pay = getPay(expId);
+  if (state.balance + pay < 0) {
+    showLalaWarn(exp, pay);
+    return;
+  }
+  const newBal = Math.max(0, state.balance + pay);
+  const applied = newBal - state.balance; // 실제 반영된 증감액(취소 시 정확히 원복!)
+  state.balance = newBal;
+  state.completed.push({ expId, start, end, note, payApplied: applied });
+  state.completed.sort((a, b) => toMin(a.start) - toMin(b.start));
+  // 빠른 완료 목록에 중복이면 정리
+  state.doneQuick = state.doneQuick.filter(id => id !== expId);
+
+  localStorage.setItem(K_BALANCE, String(state.balance));
+  localStorage.setItem(K_COMPLETED, JSON.stringify(state.completed));
+  localStorage.setItem(K_DONE_QUICK, JSON.stringify(state.doneQuick));
+  renderAll();
+  flashLala();
+  showToast(`📌 ${exp.name} 선택! (${pay >= 0 ? '+'+pay : pay}라라 자동 반영) → ${end} 이후 목록`);
+}
+
+// 줄이 많아서 못 했을 때 언제든 취소! (라라페이도 원복되고 목록에 다시 뜸)
+function cancelCompleted(idx) {
+  const item = state.completed.splice(idx, 1)[0];
+  if (!item) return;
+  state.balance = Math.max(0, state.balance - (item.payApplied || 0));
+  localStorage.setItem(K_BALANCE, String(state.balance));
+  localStorage.setItem(K_COMPLETED, JSON.stringify(state.completed));
+  renderAll();
+  flashLala();
+  showToast(`↩️ ${EXP_MAP[item.expId].name} 취소! 라라페이도 되돌렸어요`);
+}
+
+function togglePrevSelected() {
+  state.showPrevSelected = !state.showPrevSelected;
+  renderPlanner();
+}
+
+function flashLala() {
+  const inp = document.getElementById('balance-input');
+  const pill = document.getElementById('sticky-lala-pill');
+  [inp, pill].forEach(el => {
+    if (!el) return;
+    el.classList.remove('lala-pop');
+    void el.offsetWidth;
+    el.classList.add('lala-pop');
+  });
+}
+
+function toggleQuickDone(expId) {
+  const idx = state.doneQuick.indexOf(expId);
+  if (idx >= 0) {
+    state.doneQuick.splice(idx, 1);
+    const applied = state.quickPayMap[expId] || 0;
+    state.balance = Math.max(0, state.balance - applied);
+    delete state.quickPayMap[expId];
+    showToast(`↩️ ${EXP_MAP[expId].name} 해제! 라라페이 되돌렸어요`);
+  } else {
+    const pay = getPay(expId);
+    if (state.balance + pay < 0) {
+      showLalaWarn(EXP_MAP[expId], pay);
+      return;
+    }
+    state.doneQuick.push(expId);
+    const newBal = Math.max(0, state.balance + pay);
+    state.quickPayMap[expId] = newBal - state.balance;
+    state.balance = newBal;
+    showToast(`✅ ${EXP_MAP[expId].name} 체크! (${pay >= 0 ? '+'+pay : pay}라라 자동 반영)`);
+  }
+  localStorage.setItem(K_BALANCE, String(state.balance));
+  localStorage.setItem(K_DONE_QUICK, JSON.stringify(state.doneQuick));
+  localStorage.setItem(K_QUICK_PAY, JSON.stringify(state.quickPayMap));
+  renderAll();
+  flashLala();
+}
+
+function openResetModal() {
+  if (state.completed.length === 0 && state.doneQuick.length === 0) { showToast('비울 선택 체험이 없어요'); return; }
+  document.getElementById('reset-modal').classList.add('open');
+}
+function closeResetModal() { document.getElementById('reset-modal').classList.remove('open'); }
+function confirmReset() {
+  // 선택·빠른 체크로 자동 반영됐던 라라페이 모두 원복!
+  const revertCompleted = state.completed.reduce((s, x) => s + (x.payApplied || 0), 0);
+  const revertQuick = Object.values(state.quickPayMap).reduce((s, v) => s + (v || 0), 0);
+  state.balance = Math.max(0, state.balance - revertCompleted - revertQuick);
+  state.completed = [];
+  state.doneQuick = [];
+  state.quickPayMap = {};
+  localStorage.setItem(K_BALANCE, String(state.balance));
+  localStorage.setItem(K_COMPLETED, JSON.stringify([]));
+  localStorage.setItem(K_DONE_QUICK, JSON.stringify([]));
+  localStorage.setItem(K_QUICK_PAY, JSON.stringify({}));
+  closeResetModal();
+  renderAll();
+  flashLala();
+  showToast('선택 목록을 비우고 라라페이도 되돌렸어요');
+}
+
+function setRecFilter(f) { state.recFilter = f; renderPlanner(); }
+function toggleTtExp(expId) {
+  const idx = state.openTtIds.indexOf(expId);
+  if (idx >= 0) state.openTtIds.splice(idx, 1);
+  else state.openTtIds.push(expId);
+  renderTimetable();
+}
+function setTtMode(m) { state.ttMode = m; renderTimetable(); }
+function toggleTtFilterPanel() {
+  const panel = document.getElementById('tt-extra-filters');
+  if (!panel) return;
+  panel.classList.toggle('hidden');
+  updateTtFilterToggleLabel();
+}
+function updateTtFilterToggleLabel() {
+  const btn = document.getElementById('tt-filter-toggle');
+  const panel = document.getElementById('tt-extra-filters');
+  if (!btn || !panel) return;
+  const activeCnt = (state.guideCat !== 'all' ? 1 : 0) + (state.ttOpts.hideDone ? 1 : 0) + (state.ttOpts.onlyEarn ? 1 : 0);
+  const isOpen = !panel.classList.contains('hidden');
+  btn.textContent = activeCnt > 0 ? `필터 ${activeCnt} ${isOpen ? '▴' : '▾'}` : `필터 ${isOpen ? '▴' : '▾'}`;
+  btn.classList.toggle('active', isOpen || activeCnt > 0);
+}
+function toggleTtOpt(k) { state.ttOpts[k] = !state.ttOpts[k]; renderTimetable(); updateTtFilterToggleLabel(); }
+function setGuideCat(c) { state.guideCat = c; renderTimetable(); updateTtFilterToggleLabel(); }
+
+function refreshInfoPanel() {
+  const now = new Date();
+  const stamp = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  localStorage.setItem('kidslala_info_checked_v1', stamp);
+  state.payOverrides = {};
+  localStorage.setItem(K_PAY_OVR, JSON.stringify({}));
+  renderAll();
+  const el = document.getElementById('info-updated-at');
+  if (el) el.textContent = `반영 기준: 2026-12-25 · 최근 확인 ${stamp}`;
+  showToast('홈페이지 기준 정보를 새로고침했어요!');
+}
+
+function pickNextForExp(expId) {
+  const exp = EXP_MAP[expId];
+  const afterMin = nextAfterMin();
+  const next = exp.slots.find(s => toMin(s[0]) >= afterMin);
+  if (!next) { showToast(`${nextAfterHHMM()} 이후 남은 ${exp.name} 타임이 없어요`); return; }
+  completeSlot(expId, next[0], next[1], next[2] || '');
+  switchTab('planner');
+}
+
+// Recommended / Custom Courses -> 예정 목록에 '추천코스'로 표시 (진행 목록에 바로 넣지 않음!)
+function clearRecommendedPlan() {
+  state.recPlan = { title: '', items: [] };
+  localStorage.setItem(K_REC_PLAN, JSON.stringify(state.recPlan));
+  renderAll();
+  showToast('추천코스 선택을 취소했어요');
+}
+
+function applyCourse(ids, title) {
+  const excl = new Set(state.doneQuick);
+  const found = state.customCourses.find(c => c.title === title);
+  const { picks } = buildMustIncludeOptimalCourse(ids, toMin(state.baseTime), state.balance, excl, found ? found.pinnedSlots : [], found ? (found.variantIdx || 0) : 0);
+  if (!picks.length) {
+    showToast(`${state.baseTime} 이후 가능한 타임이 없어요. 기준 시각을 앞당겨 보세요!`);
+    return;
+  }
+  state.recPlan = {
+    title: title || '맞춤 코스',
+    items: picks.map(p => ({ expId: p.expId, start: p.start, end: p.end, note: p.note || '' }))
+  };
+  localStorage.setItem(K_REC_PLAN, JSON.stringify(state.recPlan));
+  renderAll();
+  showToast(`✨ '${title}' (필수 포함 총 ${picks.length}개)을 적용했어요!`);
+}
+
+function toggleBuilderExp(expId) {
+  const idx = state.builderIds.indexOf(expId);
+  if (idx >= 0) state.builderIds.splice(idx, 1);
+  else state.builderIds.push(expId);
+  renderCourses();
+}
+function clearBuilder() { state.builderIds = []; renderCourses(); }
+function createMaxCourse() {
+  const dayInfo = getDayInfo(state.visitDate);
+  if (dayInfo.isClosed) { showToast('휴관일에는 최다 체험 코스를 만들 수 없어요!'); return; }
+  const maxCount = state.customCourses.filter(c => c.isMaxAuto).length;
+  const variantIdx = maxCount;
+  const id = 'my_max_' + Date.now();
+  const title = `최다 체험 자동 코스 #${variantIdx + 1} (${state.baseTime}~)`;
+  state.customCourses.unshift({ id, title, ids: [], pinnedSlots: [], isMaxAuto: true, variantIdx });
+  localStorage.setItem(K_CUSTOM_COURSES, JSON.stringify(state.customCourses));
+  if (!state.openCourseKeys) state.openCourseKeys = [];
+  if (!state.openCourseKeys.includes('my_' + id)) state.openCourseKeys.push('my_' + id);
+  renderCourses();
+  showToast(`🏆 최다 체험 코스 #${variantIdx + 1} 생성 완료! 이전과 다른 조합으로 짰어요`);
+}
+function saveCustomCourse() {
+  if (state.builderIds.length === 0) { showToast('꼭 하고 싶은 체험관을 1개 이상 선택하거나, 🏆 최다 체험 생성을 눌러 주세요!'); return; }
+  const names = state.builderIds.map(id => EXP_MAP[id]?.name || id);
+  const autoTitle = names.length <= 2
+    ? `${names.join('·')} 맞춤 코스`
+    : `${names.slice(0, 2).join('·')} 외 ${names.length - 2}개`;
+  state.customCourses.unshift({ id: 'my_' + Date.now(), title: autoTitle, ids: [...state.builderIds] });
+  localStorage.setItem(K_CUSTOM_COURSES, JSON.stringify(state.customCourses));
+  state.builderIds = [];
+  renderCourses();
+  showToast(`✨ '${autoTitle}' 생성 완료! 아래에서 적용할지 선택해 보세요`);
+}
+function deleteCustomCourse(id) {
+  state.customCourses = state.customCourses.filter(c => c.id !== id);
+  localStorage.setItem(K_CUSTOM_COURSES, JSON.stringify(state.customCourses));
+  renderCourses();
+  showToast('저장한 코스를 삭제했어요');
+}
+
+function switchTab(tab) {
+  state.tab = tab;
+  ['welcome', 'setup', 'planner', 'courses', 'records', 'timetable', 'info'].forEach(t => {
+    const tabEl = document.getElementById('tab-' + t);
+    if (tabEl) tabEl.classList.toggle('hidden', t !== tab);
+    const navEl = document.getElementById('nav-' + t);
+    if (navEl) navEl.classList.toggle('active', t === tab);
+  });
+  const compactWrap = document.getElementById('compact-top-wrap');
+  if (compactWrap) compactWrap.classList.toggle('hidden', tab !== 'planner');
+  renderHeader();
+  if (tab === 'welcome') {
+    renderDemoFrame();
+  } else if (tab === 'records') {
+    renderRecords();
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Interactive Walkthrough Demo Player (수동 이전/다음 전환)
+let demoStep = 0;
+let demoPlaying = false;
+let demoTimer = null;
+
+const DEMO_CAPTIONS = [
+  '위쪽 <span class="demo-hl red">요약 바</span>를 톡 누르면<br><span class="demo-hl blue">방문일·라라페이·기준 시각</span>을 바로 바꿀 수 있어요.',
+  '아래 예정목록에서 <span class="demo-hl amber">별점(★)·정원</span>을 보고<br>원하는 체험의 <span class="demo-hl green">선택 버튼</span>을 눌러 보세요.',
+  '고른 체험은 <span class="demo-hl green">상단 고정</span> + <span class="demo-hl red">라라페이 자동 반영</span>!<br>아래엔 <span class="demo-hl blue">끝나는 시간 다음</span> 목록만 떠요.',
+  '두 번째 체험을 고르면 <span class="demo-hl green">새 선택만 강조</span>되고<br>이전 체험은 <span class="demo-hl blue">접힌 버튼</span> 안으로 정리돼요.',
+  '대기줄이 길면 <span class="demo-hl red">취소</span>를 눌러 보세요.<br>목록·<span class="demo-hl green">라라페이·시간 복구</span>까지 자동이에요.',
+  '<span class="demo-hl blue">🧩 맞춤코스</span>에서 필수 선택·<span class="demo-hl yellow">최다 생성</span>!<br><span class="demo-hl green">🕒 시간·🔄 변경</span> 시 나머지도 <span class="demo-hl red">자동 재계산</span>돼요.'
+];
+
+function renderDemoFrame() {
+  const scr = document.getElementById('demo-screen');
+  const cur = document.getElementById('demo-cursor');
+  const cap = document.getElementById('demo-caption');
+  const bar = document.getElementById('demo-bar');
+  if (!scr || !cur) return;
+
+  [0,1,2,3,4,5].forEach(i => {
+    const btn = document.getElementById('dstep-' + i);
+    if (btn) btn.classList.toggle('active', i === demoStep);
+  });
+  if (cap) cap.innerHTML = `<span class="demo-bubble-tag">STEP ${demoStep + 1}</span>${DEMO_CAPTIONS[demoStep]}`;
+  if (bar) bar.style.width = `${((demoStep + 1) / 6) * 100}%`;
+  const cnt = document.getElementById('demo-step-counter');
+  if (cnt) cnt.textContent = `${demoStep + 1} / 6`;
+  const prevBtn = document.getElementById('demo-prev-btn');
+  if (prevBtn) {
+    prevBtn.disabled = demoStep === 0;
+    prevBtn.style.opacity = demoStep === 0 ? '0.45' : '1';
+  }
+  const nextBtn = document.getElementById('demo-next-btn');
+  if (nextBtn) {
+    if (demoStep === 5) {
+      nextBtn.textContent = '↻ 처음으로';
+      nextBtn.style.background = '#2573c7';
+      nextBtn.style.borderColor = '#2573c7';
+    } else {
+      nextBtn.textContent = '다음 ▶';
+      nextBtn.style.background = '#ff624c';
+      nextBtn.style.borderColor = '#ff624c';
+    }
+  }
+
+  const dStr = state.visitDate ? state.visitDate.slice(5).replace('-', '/') : '12/25';
+  const lalaNow = state.balance;
+  const tNow = state.baseTime || '13:30';
+
+  if (demoStep === 0) {
+    scr.innerHTML = `
+      <div class="demo-summary tap-glow demo-focus">
+        <span>📅 ${dStr} · 💰 ${lalaNow}라라 · ⏰ ${tNow}</span>
+        <span style="color:#d9432f;">수정 ▸</span>
+      </div>
+      <div class="demo-dim">
+        <div class="demo-tab-lbl" style="background:#148f6e;">📌 진행중 &amp; 완료 목록</div>
+        <div class="demo-box mint" style="color:#556677; text-align:center; padding:12px;">
+          아직 선택한 체험 없음 (총 0개)<br><small>고르는 순간 여기에 고정돼요</small>
+        </div>
+        <div class="demo-tab-lbl" style="background:#236cbe;">⏰ ${tNow} 이후 예정목록</div>
+        <div class="demo-box sky">
+          <div class="demo-slot hot"><span>13:30 소방서 ★★★★★</span><span class="demo-pick-tag">+5라라</span></div>
+        </div>
+      </div>
+    `;
+    cur.style.left = '80%'; cur.style.top = '12%';
+    cur.classList.add('press');
+  } else if (demoStep === 1) {
+    scr.innerHTML = `
+      <div class="demo-dim">
+        <div class="demo-summary">
+          <span>📅 ${dStr} · 💰 ${lalaNow}라라 · ⏰ ${tNow}</span>
+          <span style="color:#d9432f;">수정 ▸</span>
+        </div>
+        <div class="demo-tab-lbl" style="background:#148f6e;">📌 진행중 &amp; 완료 목록</div>
+        <div class="demo-box mint" style="color:#556677; padding:7px;">총 0개 · 아래에서 하나 눌러 보세요!</div>
+      </div>
+      <div class="demo-tab-lbl" style="background:#236cbe;">⏰ ${tNow} 이후 예정목록</div>
+      <div class="demo-box sky">
+        <div class="demo-slot hot tap-glow demo-focus"><span>13:30~13:55 🚒 소방서 <b style="color:#f09c00;">★★★★★</b></span><span class="demo-pick-tag">선택</span></div>
+        <div class="demo-slot demo-dim"><span>14:00~14:25 👮 경찰서 <b style="color:#f09c00;">★★★★☆</b></span><span class="demo-pick-tag">선택</span></div>
+      </div>
+    `;
+    cur.style.left = '79%'; cur.style.top = '58%';
+    cur.classList.add('press');
+  } else if (demoStep === 2) {
+    scr.innerHTML = `
+      <div class="demo-summary demo-dim">
+        <span>📅 ${dStr} · 💰 <b>${lalaNow + 5}라라 (+5!)</b> · ⏰ 13:55~</span>
+        <span style="color:#d9432f;">수정 ▸</span>
+      </div>
+      <div class="demo-tab-lbl" style="background:#148f6e;">📌 진행중 &amp; 완료 목록</div>
+      <div class="demo-box mint demo-focus">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong>🚒 소방서 · 13:30~13:55 (+5라라)</strong>
+          <span class="demo-mini-btn del">취소</span>
+        </div>
+      </div>
+      <div class="demo-tab-lbl" style="background:#236cbe;">⏰ 13:55 이후 예정목록</div>
+      <div class="demo-box sky demo-focus">
+        <div class="demo-slot hot"><span>14:00~14:25 👮 경찰서 <b style="color:#f09c00;">★★★★☆</b></span><span class="demo-pick-tag">선택</span></div>
+        <div class="demo-slot"><span>14:15~14:35 🍦 아이스크림 <b style="color:#f09c00;">★★★★★</b></span><span class="demo-pick-tag">선택</span></div>
+      </div>
+    `;
+    cur.style.left = '76%'; cur.style.top = '66%';
+    cur.classList.remove('press');
+  } else if (demoStep === 3) {
+    scr.innerHTML = `
+      <div class="demo-summary demo-dim">
+        <span>📅 ${dStr} · 💰 <b>${lalaNow + 10}라라</b> · ⏰ 14:25~</span>
+        <span style="color:#d9432f;">수정 ▸</span>
+      </div>
+      <div class="demo-tab-lbl" style="background:#148f6e;">📌 진행중 &amp; 완료 목록 (총 2개)</div>
+      <div class="demo-box mint demo-focus">
+        <div style="display:flex; justify-content:space-between; align-items:center; background:#eefcf7; padding:5px 7px; border-radius:7px; border:1.5px solid #169a76;">
+          <strong>👮 경찰서 · 14:00~14:25 (방금 선택)</strong>
+          <span class="demo-mini-btn del">취소</span>
+        </div>
+        <div class="demo-fold">이전 선택 1개 보기 ▾ (기존 ‘소방서’ 접힘)</div>
+      </div>
+      <div class="demo-dim">
+        <div class="demo-tab-lbl" style="background:#236cbe;">⏰ 14:25 이후 예정목록</div>
+        <div class="demo-box sky">
+          <div class="demo-slot hot"><span>14:30~14:50 ✈️ 승무원 <b style="color:#f09c00;">★★★★☆</b></span><span class="demo-pick-tag">선택</span></div>
+        </div>
+      </div>
+    `;
+    cur.style.left = '52%'; cur.style.top = '48%';
+    cur.classList.remove('press');
+  } else if (demoStep === 4) {
+    scr.innerHTML = `
+      <div class="demo-summary demo-dim">
+        <span>📅 ${dStr} · 💰 <b>${lalaNow + 5}라라 (복구!)</b> · ⏰ 13:55~</span>
+        <span style="color:#d9432f;">수정 ▸</span>
+      </div>
+      <div class="demo-tab-lbl" style="background:#148f6e;">📌 진행중 &amp; 완료 목록 (총 1개)</div>
+      <div class="demo-box mint demo-focus">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="text-decoration:line-through; color:#778;">👮 경찰서 · 취소됨</span>
+          <span class="demo-pick-tag cancel">복구 완료</span>
+        </div>
+      </div>
+      <div class="demo-dim">
+        <div class="demo-tab-lbl" style="background:#236cbe;">⏰ 13:55 이후 예정목록</div>
+        <div class="demo-box sky">
+          <div class="demo-slot hot"><span>14:00~14:25 👮 경찰서 <b style="color:#f09c00;">★★★★☆</b></span><span class="demo-pick-tag">다시 선택</span></div>
+        </div>
+      </div>
+    `;
+    cur.style.left = '80%'; cur.style.top = '34%';
+    cur.classList.add('press');
+  } else {
+    scr.innerHTML = `
+      <div class="demo-summary demo-dim">
+        <span>📅 ${dStr} · 💰 <b>${lalaNow}라라 (그대로!)</b> · ⏰ ${tNow}</span>
+        <span style="color:#d9432f;">수정 ▸</span>
+      </div>
+      <div class="demo-tab-lbl" style="background:#7a4ed4;">🧩 맞춤코스 만들기 (필수 선택 / 최다 자동)</div>
+      <div class="demo-box demo-focus" style="border-color:#8a64d6; background:#faf6ff; margin-bottom:6px;">
+        <div style="display:flex; gap:4px; flex-wrap:wrap; margin-bottom:5px;">
+          <span style="font-size:10px; font-weight:800; padding:2px 7px; border-radius:999px; background:#148f6e; color:#fff;">1. 🚒 소방서</span>
+          <span style="font-size:10px; font-weight:800; padding:2px 7px; border-radius:999px; background:#fff; border:1px solid #cbd6e2; color:#536678;">👮 경찰서</span>
+          <span style="font-size:10px; font-weight:800; padding:2px 7px; border-radius:999px; background:#fff; border:1px solid #cbd6e2; color:#536678;">🦖 공룡</span>
+        </div>
+        <div style="display:flex; gap:5px; justify-content:flex-end;">
+          <span style="font-size:10px; font-weight:800; padding:3px 8px; border-radius:999px; background:#fff4d6; border:1.5px solid #e0a800; color:#6b4e00;">🏆 최다 체험 생성</span>
+          <span style="font-size:10px; font-weight:800; padding:3px 8px; border-radius:999px; background:#e05a47; color:#fff;">✨ 코스 만들기</span>
+        </div>
+        <div style="font-size:9.5px; color:#552b9c; font-weight:700; margin-top:4px;">※ 최다 체험 생성을 다시 누르면 #1 → #2 다른 순서로 생성!</div>
+      </div>
+      <div class="demo-tab-lbl" style="background:#2573c7;">📋 세부 일정 (🕒 시간 · 🔄 변경 자동 재계산)</div>
+      <div class="demo-box" style="border-color:#7eaee0; background:#f4f9ff;">
+        <div class="demo-slot" style="background:#fff; border:1px solid #c5daf0; padding:4px 6px;">
+          <span style="font-size:10.5px;"><b>13:30</b> · ⭐ 🚒 소방서</span>
+          <span style="font-size:9.5px; font-weight:800; padding:2px 5px; border-radius:6px; background:#f6f1ff; color:#5a2fa8; border:1px solid #a986e4;">🕒 시간</span>
+        </div>
+        <div class="demo-slot" style="background:#fff; border:1px solid #c5daf0; padding:4px 6px;">
+          <span style="font-size:10.5px;"><b>14:00</b> · 🦖 공룡 연구소</span>
+          <span style="font-size:9.5px; font-weight:800; padding:2px 5px; border-radius:6px; background:#f0f6ff; color:#1d4e89; border:1px solid #8cb3dc;">🔄 변경</span>
+        </div>
+      </div>
+    `;
+    cur.style.left = '80%'; cur.style.top = '72%';
+    cur.classList.remove('press');
+  }
+}
+
+function setDemoStep(n) {
+  demoStep = Math.max(0, Math.min(5, n));
+  renderDemoFrame();
+}
+function stepDemo(delta) {
+  if (delta > 0 && demoStep === 5) {
+    setDemoStep(0);
+    return;
+  }
+  setDemoStep(demoStep + delta);
+}
+
+// Renderers
+function renderHeader() {
+  const dayInfo = getDayInfo(state.visitDate);
+  document.getElementById('visit-date-input').value = state.visitDate;
+  const pill = document.getElementById('day-status-pill');
+  pill.textContent = dayInfo.label;
+  pill.className = 'day-status-pill ' + (dayInfo.isClosed ? 'ds-closed' : (dayInfo.isExtended ? 'ds-open-wknd' : 'ds-open-wkdy'));
+  const srcText = dayInfo.isVerifiedToday ? '📅 2026-12-25 현장 검증' : '📅 참고 시간표(변동 가능)';
+  document.getElementById('source-tag').textContent = srcText;
+  const srcCompact = document.getElementById('source-tag-compact');
+  if (srcCompact) srcCompact.textContent = dayInfo.isVerifiedToday ? '📅 현장 검증' : '📅 참고 시간표';
+
+  // 컴팩트 요약 바 업데이트 (플랜 탭에서만 노출, 클릭 시 설정 탭 이동)
+  const compactWrap = document.getElementById('compact-top-wrap');
+  if (compactWrap) compactWrap.classList.toggle('hidden', state.tab !== 'planner');
+  const shortDate = state.visitDate.slice(5).replace('-', '/');
+  const sumDateEl = document.getElementById('sum-date');
+  if (sumDateEl) {
+    sumDateEl.textContent = dayInfo.isClosed
+      ? `🚫 ${shortDate} 휴관`
+      : `📅 ${shortDate} · ${dayInfo.isExtended ? '10~18시' : '10~15시'}`;
+    sumDateEl.className = 'sum-pill' + (dayInfo.isClosed ? ' sp-closed' : '');
+  }
+  const sumLalaEl = document.getElementById('sum-lala');
+  if (sumLalaEl) sumLalaEl.textContent = `💰 ${state.balance}라라`;
+  const sumTimeEl = document.getElementById('sum-time');
+  if (sumTimeEl) {
+    const tLabel = state.completed.length ? `${nextAfterHHMM()}~` : state.baseTime;
+    sumTimeEl.textContent = `⏰ ${tLabel}`;
+  }
+
+  const extra = document.getElementById('date-extra-banner');
+  let bannerHtml = '';
+  if (dayInfo.isClosed) {
+    bannerHtml += `<div class="closed-banner">🚫 선택한 날짜(${state.visitDate})는 키즈라라 휴관일이에요!<br><span style="font-size:12px; font-weight:600;">정기 휴관: 매주 월·화요일(2026.6.1~) 및 설·추석 당일</span></div>`;
+  } else if (state.tab === 'setup' && dayInfo.isWinterCamp) {
+    bannerHtml += `<div class="camp-banner">❄️ 겨울방학 직업 탐험 캠프 운영일(2027.1.6~2.26 수·목·금)! 일부 체험관 시간·정원이 다를 수 있어요.</div>`;
+  } else if (state.tab === 'setup' && !dayInfo.isExtended) {
+    bannerHtml += `<div class="camp-banner" style="background:#fff6e5; border-color:#f0d8a8; color:#7a5200;">🕒 평일 운영일은 <strong>10:00~15:00</strong>까지 운영해요! 15:00 이후 타임은 자동 제외돼요.</div>`;
+  }
+  extra.innerHTML = bannerHtml;
+
+  document.getElementById('balance-input').value = state.balance;
+  document.getElementById('base-time-input').value = state.baseTime;
+  const stickyPill = document.getElementById('sticky-lala-pill');
+  if (stickyPill) stickyPill.textContent = `💰 ${state.balance}라라`;
+  document.getElementById('lala-status-mini').textContent = state.balance < 10 ? '버는 체험 추천!' : '자동 반영 중';
+  document.getElementById('lala-status-mini').style.color = state.balance < 10 ? 'var(--danger)' : '#1b735b';
+  document.getElementById('next-after-label').textContent =
+    dayInfo.isClosed ? '휴관일' : (state.completed.length ? `${nextAfterHHMM()} 이후` : `${state.baseTime} 이후`);
+}
+
+function renderPlanner() {
+  const afterMin = nextAfterMin();
+  const afterStr = nextAfterHHMM();
+  const used = usedSet();
+  const totalDone = state.completed.length + state.doneQuick.length;
+
+  document.getElementById('done-count-pill').textContent = `총 ${totalDone}개`;
+  const nextTabLabel = document.getElementById('next-tab-label');
+  if (nextTabLabel) {
+    nextTabLabel.textContent = state.completed.length
+      ? `⏰ ${afterStr} 이후 예정목록`
+      : `⏰ ${state.baseTime} 이후 예정목록`;
+  }
+  document.getElementById('next-title').textContent =
+    state.completed.length ? `골라 바로 담기` : `지금 바로 선택 가능`;
+
+  ['smart','afford','earn','all'].forEach(f => {
+    document.getElementById('flt-' + f).classList.toggle('active', state.recFilter === f);
+  });
+
+  // Next slots (선택 날짜가 휴관일이면 안내 표시, 평일이면 15:00 마감 기준 필터!)
+  const dayInfo = getDayInfo(state.visitDate);
+  const nextList = document.getElementById('next-list');
+  if (dayInfo.isClosed) {
+    document.getElementById('next-count').textContent = '휴관';
+    nextList.innerHTML = `<div class="empty-state">선택한 <strong>${state.visitDate}</strong>은(는) 휴관일이에요.<br>수~일요일 날짜로 변경해 주세요!</div>`;
+  } else {
+    let cands = [];
+    EXPERIENCES.forEach(exp => {
+      if (used.has(exp.id)) return;
+      const pay = getPay(exp.id);
+      const affordable = (state.balance + pay) >= 0;
+      exp.slots.forEach(slot => {
+        const sMin = toMin(slot[0]);
+        const eMin = toMin(slot[1]);
+        if (sMin < afterMin) return;
+        if (eMin > dayInfo.closeMin) return;
+        cands.push({ exp, start: slot[0], end: slot[1], note: slot[2] || '', gap: sMin - afterMin, pay, affordable, sMin });
+      });
+    });
+
+    if (state.recFilter === 'afford') cands = cands.filter(c => c.affordable);
+    else if (state.recFilter === 'earn') cands = cands.filter(c => c.pay >= 0);
+
+    if (state.recFilter === 'smart') {
+      const byExp = new Map();
+      cands.forEach(c => { if (!byExp.has(c.exp.id)) byExp.set(c.exp.id, c); });
+      cands = Array.from(byExp.values());
+      cands.sort((a, b) => {
+        if (a.affordable !== b.affordable) return a.affordable ? -1 : 1;
+        if (state.balance < 15 && (a.pay >= 0) !== (b.pay >= 0)) return a.pay >= 0 ? -1 : 1;
+        const score = x => {
+          let s = 0;
+          if (x.gap >= 5 && x.gap <= 30) s += 42;
+          else if (x.gap === 0) s += 20;
+          else if (x.gap <= 60) s += 25;
+          else s += 5;
+          if (x.exp.id === 'travel') s += 14;
+          if (x.exp.capacity >= 6) s += 6;
+          return s - x.gap * 0.15;
+        };
+        return score(b) - score(a);
+      });
+    } else {
+      cands.sort((a, b) => a.sMin - b.sMin || b.pay - a.pay);
+    }
+
+    const recItems = (state.recPlan && Array.isArray(state.recPlan.items)) ? state.recPlan.items : [];
+    const recKeySet = new Set(recItems.map(r => `${r.expId}|${r.start}`));
+    const recBanner = recItems.length ? `
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; background:#f2ebff; border:1.5px solid #9f7be0; border-radius:12px; padding:7px 10px; margin-bottom:8px;">
+        <span style="font-size:12px; font-weight:800; color:#552b9c;">✨ 추천코스 적용됨: ${state.recPlan.title || '추천코스'} (${recItems.length}개)</span>
+        <button class="pill-btn" type="button" onclick="clearRecommendedPlan()" style="min-height:28px; padding:3px 9px; font-size:11px;">지우기</button>
+      </div>` : '';
+
+    // 예정목록은 무조건 시간대순 정렬 (같은 시작 시간 안에서는 추천코스 우선)
+    cands.sort((a, b) => {
+      if (a.sMin !== b.sMin) return a.sMin - b.sMin;
+      const aRec = recKeySet.has(`${a.exp.id}|${a.start}`) ? 1 : 0;
+      const bRec = recKeySet.has(`${b.exp.id}|${b.start}`) ? 1 : 0;
+      if (aRec !== bRec) return bRec - aRec;
+      return b.pay - a.pay;
+    });
+
+    document.getElementById('next-count').textContent = `${cands.length}개`;
+    if (cands.length === 0) {
+      nextList.innerHTML = recBanner + `<div class="empty-state">조건에 맞는 다음 타임이 없어요.<br>(${dayInfo.closeStr} 마감) <strong>시간순 전체</strong>나 기준 시각을 조정해 보세요!</div>`;
+    } else {
+      nextList.innerHTML = recBanner + cands.map((c, i) => {
+        const gapLabel = c.gap === 0 ? '바로 시작' : `여유 ${c.gap}분`;
+        const isRecPlan = recKeySet.has(`${c.exp.id}|${c.start}`);
+        const isBest = state.recFilter === 'smart' && i < 2 && c.affordable && !isRecPlan;
+        const payStr = c.pay >= 0 ? `+${c.pay}라라` : `${c.pay}라라`;
+        return `
+          <button class="slot-card ${isBest ? 'recommended' : ''} ${c.affordable ? '' : 'unaffordable'}" type="button"
+            style="${isRecPlan ? 'border:2px solid #8a64d6; background:#faf6ff;' : ''}"
+            onclick="completeSlot('${c.exp.id}', '${c.start}', '${c.end}', '${c.note}')">
+            <div class="slot-left">
+              <div class="slot-time-row">
+                <span class="slot-time">${c.start} ~ ${c.end}</span>
+                ${isRecPlan ? `<span class="badge" style="background:#7a4ed4; color:#fff;">✨ 추천코스</span>` : ''}
+                ${isBest ? `<span class="badge b-best">추천</span>` : ''}
+                <span class="badge ${c.gap < 5 ? 'b-tight' : 'b-gap'}">${gapLabel}</span>
+                <span class="badge ${c.pay >= 0 ? 'b-earn' : 'b-spend'}">${payStr}</span>
+                ${!c.affordable ? `<span class="badge b-low">라라 부족</span>` : ''}
+              </div>
+              <div class="slot-name">
+                <span>${c.exp.icon} ${c.exp.name}</span>
+                ${renderPopStars(c.exp.pop)}
+                ${c.exp.capacity <= 5 ? `<span class="badge b-small">정원 ${c.exp.capacity}명!</span>` : `<span class="badge b-age">정원 ${c.exp.capacity}명</span>`}
+                ${c.note ? `<span class="badge b-parent">${c.note}</span>` : ''}
+                ${c.exp.id === 'travel' ? `<span class="badge b-gift">인형</span>` : ''}
+              </div>
+              <div class="slot-desc">${c.exp.job} · ${c.exp.ageNote}${c.affordable ? '' : ' · 버는 체험 먼저 하면 가능!'}</div>
+            </div>
+            <div class="slot-pick-btn">${c.affordable ? '선택' : '담기'}</div>
+          </button>
+        `;
+      }).join('');
+    }
+  }
+
+  // Selected List (sticky top: latest item prominent, older items collapsed!)
+  const doneList = document.getElementById('done-list');
+  if (state.completed.length === 0) {
+    doneList.innerHTML = `<div class="empty-state" style="padding:10px; font-size:12.5px;">아래 목록에서 체험을 누르면 <strong>여기에 고정</strong>되고,<br>끝나는 시간 다음 선택 목록이 바로 열려요!</div>`;
+  } else {
+    const lastIdx = state.completed.length - 1;
+    const latest = state.completed[lastIdx];
+    const lExp = EXP_MAP[latest.expId];
+    const lPay = latest.payApplied ?? getPay(latest.expId);
+    const prevCount = state.completed.length - 1;
+
+    const latestHtml = `
+      <div class="done-item latest">
+        <div class="done-num">${lastIdx + 1}</div>
+        <div class="done-body">
+          <div class="done-time">${latest.start} ~ ${latest.end} <span class="badge b-done" style="margin-left:3px;">방금 선택</span></div>
+          <div class="done-name">${lExp.icon} ${lExp.name} ${latest.note ? `<span class="badge b-parent">${latest.note}</span>` : ''}</div>
+          <div class="done-meta">
+            <span>${lExp.duration}분 · 정원 ${lExp.capacity}명</span>
+            <span style="font-weight:700; color:${lPay >= 0 ? '#167a5f' : '#b23b2f'}">${lPay >= 0 ? '+'+lPay : lPay}라라 반영</span>
+          </div>
+        </div>
+        <button class="cancel-btn" type="button" onclick="cancelCompleted(${lastIdx})">취소</button>
+      </div>
+    `;
+
+    let prevHtml = '';
+    if (prevCount > 0) {
+      prevHtml += `
+        <button class="prev-toggle-btn" type="button" onclick="togglePrevSelected()">
+          ${state.showPrevSelected ? `이전 선택 ${prevCount}개 접기 ▴` : `이전 선택 ${prevCount}개 보기 ▾`}
+        </button>
+      `;
+      if (state.showPrevSelected) {
+        prevHtml += `<div class="prev-done-list">` +
+          state.completed.slice(0, lastIdx).reverse().map((item, rIdx) => {
+            const origIdx = lastIdx - 1 - rIdx;
+            const exp = EXP_MAP[item.expId];
+            const pay = item.payApplied ?? getPay(item.expId);
+            return `
+              <div class="done-item">
+                <div class="done-num" style="background:#8cbca9;">${origIdx + 1}</div>
+                <div class="done-body">
+                  <div class="done-time">${item.start} ~ ${item.end}</div>
+                  <div class="done-name">${exp.icon} ${exp.name} ${item.note ? `<span class="badge b-parent">${item.note}</span>` : ''}</div>
+                  <div class="done-meta">
+                    <span>${exp.duration}분 · 정원 ${exp.capacity}명</span>
+                    <span style="font-weight:700; color:${pay >= 0 ? '#167a5f' : '#b23b2f'}">${pay >= 0 ? '+'+pay : pay}라라</span>
+                  </div>
+                </div>
+                <button class="cancel-btn" type="button" onclick="cancelCompleted(${origIdx})">취소</button>
+              </div>
+            `;
+          }).join('') +
+        `</div>`;
+      }
+    }
+
+    doneList.innerHTML = latestHtml + prevHtml;
+  }
+
+  // Quick done chips
+  document.getElementById('quick-done-chips').innerHTML = EXPERIENCES.map(exp => {
+    const isQ = state.doneQuick.includes(exp.id);
+    const isC = state.completed.some(c => c.expId === exp.id);
+    if (isC) return '';
+    return `<button class="chip ${isQ ? 'mint-active' : ''}" type="button" onclick="toggleQuickDone('${exp.id}')">${isQ ? '✓ ' : ''}${exp.icon} ${exp.name}</button>`;
+  }).join('');
+}
+
+function applyComputedCourse(picks, title) {
+  if (!picks || picks.length === 0) {
+    showToast(`${state.baseTime} 이후 가능한 체험이 없어요. 기준 시각을 앞당겨 보세요!`);
+    return;
+  }
+  state.recPlan = {
+    title: title || '추천코스',
+    items: picks.map(p => ({ expId: p.expId, start: p.start, end: p.end, note: p.note || '' }))
+  };
+  localStorage.setItem(K_REC_PLAN, JSON.stringify(state.recPlan));
+  renderAll();
+  showToast(`✨ '${title}' ${picks.length}개를 적용했어요! (플랜 탭 예정목록에서 확인)`);
+}
+
+function renderCourses() {
+  const startMin = toMin(state.baseTime);
+  const excl = new Set(state.doneQuick);
+  const dayInfo = getDayInfo(state.visitDate);
+
+  const activeRecItems = (state.recPlan && Array.isArray(state.recPlan.items)) ? state.recPlan.items : [];
+  const activeRecTitle = activeRecItems.length ? state.recPlan.title : '';
+  const activeBannerHtml = activeRecTitle ? `
+    <div style="grid-column:1/-1; display:flex; align-items:center; justify-content:space-between; gap:8px; background:#f2ebff; border:2px solid #8a64d6; border-radius:14px; padding:9px 11px;">
+      <span style="font-size:12.5px; font-weight:800; color:#4f2596;">✨ 현재 선택된 코스: ${activeRecTitle} (${activeRecItems.length}개)</span>
+      <button class="pill-btn danger" type="button" onclick="clearRecommendedPlan()" style="min-height:30px; padding:4px 10px; font-size:11.5px;">취소</button>
+    </div>` : '';
+
+  const bannerSlot = document.getElementById('course-active-banner-slot');
+  if (bannerSlot) bannerSlot.innerHTML = activeBannerHtml;
+
+  document.getElementById('builder-chips').innerHTML = EXPERIENCES.filter(exp => !exp.scheduleUnverified).map(exp => {
+    const sel = state.builderIds.includes(exp.id);
+    return `<button class="chip ${sel ? 'mint-active' : ''}" type="button" onclick="toggleBuilderExp('${exp.id}')">${sel ? (state.builderIds.indexOf(exp.id)+1)+'. ' : ''}${exp.icon} ${exp.name}</button>`;
+  }).join('');
+
+  document.getElementById('builder-preview').textContent = state.builderIds.length
+    ? state.builderIds.map(id => EXP_MAP[id].name).join(' → ')
+    : '아직 선택 없음';
+
+  document.getElementById('my-course-count').textContent = `${state.customCourses.length}개 저장`;
+  const myWrap = document.getElementById('my-course-list');
+  if (state.customCourses.length === 0) {
+    myWrap.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">위에서 <strong>꼭 하고 싶은 체험</strong>만 골라 저장하면,<br>빈 시간까지 자동으로 채운 최적 코스를 만들어 드려요!</div>`;
+  } else {
+    myWrap.innerHTML = state.customCourses.map(c => {
+      const { picks, finalBal, lalaShort, skippedMust } = buildMustIncludeOptimalCourse(c.ids, startMin, state.balance, excl, c.pinnedSlots || [], c.variantIdx || 0);
+      const isDetailOpen = (state.openCourseKeys || []).includes('my_' + c.id);
+      const stepsHtml = picks.length
+        ? picks.map(p => {
+            const exp = EXP_MAP[p.expId];
+            const swapKey = `${c.id}|${p.expId}|${p.start}`;
+            const isSwapOpen = state.openSwapKey === swapKey;
+            const swapBtn = !p.isMust
+              ? `<button type="button" onclick="toggleSwapSlot('${c.id}', '${p.expId}', '${p.start}')"
+                   style="font-size:10px; font-weight:800; padding:2px 6px; border-radius:7px; cursor:pointer; white-space:nowrap; ${isSwapOpen ? 'background:#7a4ed4; color:#fff; border:1px solid #6538be;' : 'background:#f0f6ff; color:#1d4e89; border:1px solid #8cb3dc;'}">
+                   ${isSwapOpen ? '닫기 ▴' : '🔄 변경'}
+                 </button>`
+              : `<button type="button" onclick="toggleSwapSlot('${c.id}', '${p.expId}', '${p.start}')"
+                   style="font-size:10px; font-weight:800; padding:2px 6px; border-radius:7px; cursor:pointer; white-space:nowrap; ${isSwapOpen ? 'background:#7a4ed4; color:#fff; border:1px solid #6538be;' : 'background:#f6f1ff; color:#5a2fa8; border:1px solid #a986e4;'}">
+                   ${isSwapOpen ? '닫기 ▴' : '🕒 시간'}
+                 </button>`;
+            let altsHtml = '';
+            if (isSwapOpen) {
+              if (p.isMust) {
+                // 필수 체험: 같은 체험의 다른 가능한 시간대 목록
+                const dayInfo2 = getDayInfo(state.visitDate);
+                const closeMin2 = dayInfo2.isClosed ? startMin : dayInfo2.closeMin;
+                const otherFixed = picks.filter(x => (x.isMust || x.isPinned) && x.expId !== p.expId);
+                const timeAlts = exp.slots.filter(s => {
+                  const sM = toMin(s[0]), eM = toMin(s[1]);
+                  if (s[0] === p.start || sM < startMin || eM > closeMin2) return false;
+                  return !otherFixed.some(x => !(eM <= x.sMin || sM >= x.eMin));
+                });
+                altsHtml = timeAlts.length
+                  ? `<div style="display:flex; flex-wrap:wrap; gap:4px; padding:5px 6px; margin:3px 0 4px; background:#f2ebff; border:1.5px solid #b597e6; border-radius:9px;">
+                      <div style="width:100%; font-size:10px; font-weight:800; color:#4f2596;">⭐ ${exp.name} 다른 시간대 선택 (바꾸면 나머지 자동 재계산):</div>
+                      ${timeAlts.map(s => `<button type="button" onclick="applySwapSlot('${c.id}', '${p.expId}', '${p.expId}', '${s[0]}', '${s[1]}', '${s[2] || ''}')"
+                        style="font-size:10.5px; font-weight:700; padding:3px 7px; border-radius:999px; background:#fff; border:1px solid #9f7be0; color:#2b2338; cursor:pointer;">
+                        ${s[0]}~${s[1]}${s[2] ? ` (${s[2]})` : ''}
+                      </button>`).join('')}
+                     </div>`
+                  : `<div style="font-size:10px; color:var(--muted); padding:4px 6px; background:#f5f5f5; border-radius:7px; margin:2px 0;">이 체험은 바꿀 수 있는 다른 시간대가 없어요.</div>`;
+              } else {
+                const alts = getSwapAlternatives(c, picks, p, startMin, excl);
+                altsHtml = alts.length
+                  ? `<div style="display:flex; flex-wrap:wrap; gap:4px; padding:5px 6px; margin:3px 0 4px; background:#f2ebff; border:1.5px solid #b597e6; border-radius:9px;">
+                      <div style="width:100%; font-size:10px; font-weight:800; color:#4f2596;">이 시간대 변경 가능 (고르면 나머지 자동 재계산):</div>
+                      ${alts.map(a => `<button type="button" onclick="applySwapSlot('${c.id}', '${p.expId}', '${a.expId}', '${a.start}', '${a.end}', '${a.note}')"
+                        style="font-size:10.5px; font-weight:700; padding:3px 7px; border-radius:999px; background:#fff; border:1px solid #9f7be0; color:#2b2338; cursor:pointer;">
+                        ${a.icon} ${a.name} (${a.start}) <span style="color:${a.pay>=0?'#156b54':'#a8372b'}">${a.pay>=0?'+'+a.pay:a.pay}</span>
+                      </button>`).join('')}
+                     </div>`
+                  : `<div style="font-size:10px; color:var(--muted); padding:4px 6px; background:#f5f5f5; border-radius:7px; margin:2px 0;">이 시간대에 바꿀 수 있는 다른 체험이 없어요.</div>`;
+              }
+            }
+            return `<div>
+              <div class="course-step" style="align-items:center; gap:5px;">
+                <span style="min-width:0; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"><strong>${p.start}~${p.end}</strong> · ${p.isMust ? '⭐ ' : (p.isPinned ? '📌 ' : '')}${exp.icon} ${exp.name}</span>
+                <span style="font-weight:700; color:${p.pay >= 0 ? '#156b54' : '#a8372b'}; flex-shrink:0;">${p.pay >= 0 ? '+'+p.pay : p.pay}</span>
+                ${swapBtn}
+              </div>
+              ${altsHtml}
+            </div>`;
+          }).join('')
+        : `<div style="font-size:11.5px; color:var(--muted); padding:6px 0;">가능한 타임이 없어요</div>`;
+      const isMySel = activeRecTitle === c.title;
+      return `
+        <div class="course-card" style="${isMySel ? 'border:2.5px solid #7a4ed4; background:#faf6ff;' : ''}">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+            <label style="display:flex; align-items:center; gap:7px; cursor:pointer; margin:0;">
+              <input type="checkbox" ${isMySel ? 'checked' : ''} style="width:19px; height:19px; accent-color:#7a4ed4; cursor:pointer;"
+                onchange='${isMySel ? 'clearRecommendedPlan()' : `applyCourse(${JSON.stringify(c.ids)}, ${JSON.stringify(c.title)})`}'>
+              <h3 class="course-title" style="margin:0;">🎯 ${c.title}</h3>
+            </label>
+            <div style="display:flex; gap:4px; align-items:center;">
+              <span class="badge b-best">총 ${picks.length}개</span>
+            </div>
+          </div>
+          <div style="font-size:11px; color:${(lalaShort || skippedMust.length) ? '#b23b2f' : 'var(--muted)'}; font-weight:${(lalaShort || skippedMust.length) ? '800' : '400'};">
+            ${lalaShort ? '⚠️ 진행 중간 라라페이 부족! 버는 체험을 먼저 선택하세요' : ''}${lalaShort && skippedMust.length ? ' · ' : ''}${skippedMust.length ? `⚠️ 시간 겹침/마감으로 필수 ${skippedMust.length}개 제외됨(${skippedMust.map(id => EXP_MAP[id]?.name || id).join(', ')})` : ''}${(!lalaShort && !skippedMust.length) ? `필수 ${c.ids.length}개 포함 · 자동 최적화 (예상 ${finalBal}라라)` : ''}
+          </div>
+          <button type="button" onclick="toggleCourseDetails('my_${c.id}')"
+            style="width:100%; min-height:36px; border-radius:11px; font-size:12.5px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px; ${isDetailOpen ? 'background:#e3eeff; color:#184a8c; border:2px solid #2573c7;' : 'background:#f0f6ff; color:#1d4e89; border:2px solid #7eaee0;'}">
+            ${isDetailOpen ? '▴ 세부 일정 접기' : `📋 세부 일정 펼쳐보기 (${picks.length}개) ▾`}
+          </button>
+          ${isDetailOpen ? `<div class="course-steps">${stepsHtml}</div>` : ''}
+          <div class="course-actions" style="display:grid; grid-template-columns:1fr auto auto; gap:6px; align-items:stretch;">
+            ${isMySel
+              ? `<button class="course-apply-btn" type="button" style="background:#d9432f;" onclick="clearRecommendedPlan()">적용 취소</button>`
+              : `<button class="course-apply-btn" type="button" onclick='applyCourse(${JSON.stringify(c.ids)}, ${JSON.stringify(c.title)})'>추천 적용하기</button>`
+            }
+            <div style="display:flex; align-items:center; justify-content:center; padding:0 10px; border-radius:12px; font-size:11.5px; font-weight:800; white-space:nowrap; ${isMySel ? 'background:#169a76; color:#fff; border:2px solid #127a5d;' : 'background:#edf1f5; color:#687788; border:2px solid #cbd6e2;'}">
+              ${isMySel ? '✓ 적용됨' : '미적용'}
+            </div>
+            <button class="cancel-btn" type="button" onclick="deleteCustomCourse('${c.id}')">삭제</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+}
+
+function renderTimetable() {
+  document.getElementById('tt-mode-time').classList.toggle('active', state.ttMode === 'time');
+  document.getElementById('tt-mode-place').classList.toggle('active', state.ttMode === 'place');
+  document.getElementById('tt-after-now').classList.toggle('active', state.ttOpts.afterNow);
+  document.getElementById('tt-hide-done').classList.toggle('active', state.ttOpts.hideDone);
+  document.getElementById('tt-only-earn').classList.toggle('active', state.ttOpts.onlyEarn);
+  ['all','용기','지혜','배려','창의'].forEach(c => {
+    const el = document.getElementById('cat-' + c);
+    if (el) el.classList.toggle('active', state.guideCat === c);
+  });
+
+  const afterMin = toMin(state.baseTime);
+  const doneSet = usedSet();
+  const selKeySet = new Set(state.completed.map(s => `${s.expId}|${s.start}`));
+  const wrap = document.getElementById('timetable-container');
+
+  const matchesCat = exp => state.guideCat === 'all' || exp.cat === state.guideCat;
+
+  if (state.ttMode === 'time') {
+    let rows = [];
+    EXPERIENCES.forEach(exp => {
+      if (!matchesCat(exp)) return;
+      if (state.ttOpts.hideDone && doneSet.has(exp.id)) return;
+      const pay = getPay(exp.id);
+      if (state.ttOpts.onlyEarn && pay < 0) return;
+      exp.slots.forEach(slot => {
+        if (state.ttOpts.afterNow && toMin(slot[0]) < afterMin) return;
+        rows.push({ exp, start: slot[0], end: slot[1], note: slot[2] || '', pay, sMin: toMin(slot[0]) });
+      });
+    });
+    rows.sort((a, b) => a.sMin - b.sMin || a.exp.name.localeCompare(b.exp.name));
+    if (!rows.length) { wrap.innerHTML = `<div class="empty-state">조건에 맞는 타임이 없어요.</div>`; return; }
+    wrap.innerHTML = `<div class="slot-list">` + rows.map(r => {
+      const isSel = selKeySet.has(`${r.exp.id}|${r.start}`);
+      return `
+        <button class="slot-card ${isSel ? 'recommended' : ''}" type="button"
+          onclick="completeSlot('${r.exp.id}', '${r.start}', '${r.end}', '${r.note}')">
+          <div class="slot-left">
+            <div class="slot-time-row">
+              <span class="slot-time">${r.start} ~ ${r.end}</span>
+              <span class="badge ${r.pay >= 0 ? 'b-earn' : 'b-spend'}">${r.pay >= 0 ? '+'+r.pay : r.pay}라라</span>
+              ${r.exp.capacity <= 5 ? `<span class="badge b-small">정원 ${r.exp.capacity}명</span>` : `<span class="badge b-age">정원 ${r.exp.capacity}명</span>`}
+              ${r.note ? `<span class="badge b-parent">${r.note}</span>` : ''}
+            </div>
+            <div class="slot-name">${r.exp.icon} ${r.exp.name} ${renderPopStars(r.exp.pop)} ${doneSet.has(r.exp.id) ? '<span class="badge b-done">선택됨</span>' : ''}</div>
+            <div class="slot-desc">${r.exp.job} · ${r.exp.ageNote}${r.exp.gift ? ` · ${r.exp.gift}` : ''}</div>
+          </div>
+          <div class="slot-pick-btn" style="background:${isSel ? 'var(--mint)' : 'var(--accent)'}">${isSel ? '취소' : '선택'}</div>
+        </button>
+      `;
+    }).join('') + `</div>`;
+  } else {
+    wrap.innerHTML = EXPERIENCES.filter(exp => {
+      if (!matchesCat(exp)) return false;
+      if (state.ttOpts.hideDone && doneSet.has(exp.id)) return false;
+      if (state.ttOpts.onlyEarn && getPay(exp.id) < 0) return false;
+      return true;
+    }).map(exp => {
+      const pay = getPay(exp.id);
+      const isOpen = state.openTtIds.includes(exp.id);
+      const remainCount = exp.slots.filter(s => toMin(s[0]) >= afterMin).length;
+      const chips = exp.slots.length
+        ? exp.slots.map(s => {
+            const isSel = selKeySet.has(`${exp.id}|${s[0]}`);
+            const isPast = toMin(s[0]) < afterMin;
+            return `<button class="time-chip ${isSel ? 'selected' : ''} ${isPast ? 'past' : ''}" type="button"
+              onclick="completeSlot('${exp.id}', '${s[0]}', '${s[1]}', '${s[2] || ''}')">
+              <span>${s[0]}~${s[1]}</span>${s[2] ? `<small>${s[2]}</small>` : ''}</button>`;
+          }).join('')
+        : `<div style="grid-column:1/-1; font-size:11.5px; color:#5a6c7e; background:#f4f7fb; border:1px dashed #c0cfdf; border-radius:9px; padding:8px 10px; text-align:center;">📋 공식 등재 체험관 · <b>당일 현장 시간표 미확인</b><br><span style="font-size:10.5px;">방문 당일 현장 안내판을 확인하거나 사진으로 보내주시면 바로 넣어 드릴게요!</span></div>`;
+      return `
+        <div class="group-card ${isOpen ? 'open' : ''}">
+          <button class="group-toggle" type="button" onclick="toggleTtExp('${exp.id}')">
+            <div class="group-name">
+              <span class="tt-exp-title">${exp.icon} ${exp.name}</span>
+              ${renderPopStars(exp.pop)}
+              ${doneSet.has(exp.id) ? `<span class="badge b-done" style="font-size:9.5px; padding:1px 5px; flex-shrink:0;">✓</span>` : ''}
+            </div>
+            <div class="tt-right-meta">
+              <span class="badge ${pay >= 0 ? 'b-earn' : 'b-spend'}">${pay >= 0 ? '+'+pay : pay}라라</span>
+              <span class="badge b-age">${remainCount < exp.slots.length ? `${remainCount}/${exp.slots.length}회` : `${exp.slots.length}회`}</span>
+              <span class="group-arrow">${isOpen ? '▴' : '▾'}</span>
+            </div>
+          </button>
+          ${isOpen ? `
+            <div class="group-body">
+              <div style="margin:9px 0 6px; font-size:12.5px; color:#4a3f38; line-height:1.45;">
+                ${exp.desc}
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:9px;">
+                <span class="badge b-gap">${exp.cat} · ${exp.job}</span>
+                ${renderPopStars(exp.pop)}
+                <span class="badge ${exp.capacity <= 5 ? 'b-small' : 'b-age'}">정원 ${exp.capacity}명</span>
+                <span class="badge b-age">${exp.duration}분</span>
+                <span class="badge b-age">${exp.ageNote}</span>
+                ${exp.gift ? `<span class="badge b-gift">${exp.gift}</span>` : ''}
+              </div>
+              <div style="font-size:11.5px; font-weight:700; color:var(--muted); margin-bottom:6px;">
+                오늘 전체 시간표 (눌러서 바로 선택)
+              </div>
+              <div class="time-chip-grid">${chips}</div>
+              ${exp.breaks.length ? `<div style="margin-top:8px; font-size:11px; color:var(--muted);">휴게시간: ${exp.breaks.join(', ')}</div>` : ''}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }).join('');
+  }
+}
+
+function renderGuide() {}
+
+function renderInfo() {
+  const checked = localStorage.getItem('kidslala_info_checked_v1');
+  const el = document.getElementById('info-updated-at');
+  if (el) {
+    el.textContent = checked ? `반영 기준: 2026-12-25 · 최근 확인 ${checked}` : '반영 기준: 2026-12-25 · 공식 홈페이지';
+  }
+}
+
+function getTodayCombinedItems() {
+  const list = state.completed.map(c => {
+    const e = EXP_MAP[c.expId] || {};
+    return { expId: c.expId, name: e.name || c.expId, icon: e.icon || '🎯', start: c.start, end: c.end, pop: e.pop || 3 };
+  });
+  const seenIds = new Set(list.map(x => x.expId));
+  state.doneQuick.forEach(id => {
+    if (seenIds.has(id)) return;
+    const e = EXP_MAP[id];
+    if (!e) return;
+    list.push({ expId: id, name: e.name, icon: e.icon, start: '시간 미기록', end: '', pop: e.pop || 3 });
+  });
+  return list;
+}
+
+function saveTodayRecord() {
+  const items = getTodayCombinedItems();
+  if (!items.length) {
+    showToast('먼저 플랜에서 오늘 한 체험을 하나 이상 골라 주세요!');
+    return;
+  }
+  const kidName = (document.getElementById('rec-kid-name')?.value || '').trim();
+  const memo = (document.getElementById('rec-memo')?.value || '').trim();
+  const now = new Date();
+  const rec = {
+    id: 'rec_' + now.getTime(),
+    date: state.visitDate,
+    kidName,
+    memo,
+    items,
+    balance: state.balance,
+    savedAt: `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`
+  };
+  state.history.unshift(rec);
+  localStorage.setItem(K_HISTORY, JSON.stringify(state.history));
+  state.instaRecordId = rec.id;
+  if (document.getElementById('rec-memo')) document.getElementById('rec-memo').value = '';
+  renderRecords();
+  showToast(`오늘 기록(${items.length}개)을 저장했어요! 누적 ${state.history.length}회`);
+}
+
+function deleteHistoryRecord(recId) {
+  state.history = state.history.filter(r => r.id !== recId);
+  localStorage.setItem(K_HISTORY, JSON.stringify(state.history));
+  if (state.instaRecordId === recId) state.instaRecordId = null;
+  renderRecords();
+  showToast('저장된 방문 기록을 삭제했어요');
+}
+
+function previewInstaFor(recId) {
+  state.instaRecordId = recId;
+  drawInstaCard();
+  const cv = document.getElementById('insta-canvas');
+  if (cv) cv.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  showToast('선택한 날짜 기록으로 인증 카드를 업데이트했어요!');
+}
+
+function getActiveInstaData() {
+  if (state.instaRecordId) {
+    const found = state.history.find(r => r.id === state.instaRecordId);
+    if (found) return found;
+  }
+  return {
+    date: state.visitDate,
+    kidName: (document.getElementById('rec-kid-name')?.value || '').trim(),
+    memo: (document.getElementById('rec-memo')?.value || '').trim(),
+    items: getTodayCombinedItems(),
+    balance: state.balance
+  };
+}
+
+function drawRoundedRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function drawInstaCard() {
+  const canvas = document.getElementById('insta-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const data = getActiveInstaData();
+
+  // Gradient pastel-vivid background
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#7ba9d9');
+  bg.addColorStop(0.5, '#9ec4eb');
+  bg.addColorStop(1, '#c4b1e8');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Decorative circles
+  ctx.fillStyle = 'rgba(255,255,255,0.22)';
+  ctx.beginPath(); ctx.arc(140, 150, 170, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(960, 1180, 210, 0, Math.PI * 2); ctx.fill();
+
+  // Main white card
+  drawRoundedRect(ctx, 70, 76, W - 140, H - 152, 48);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
+  ctx.lineWidth = 8;
+  ctx.strokeStyle = '#ffd166';
+  ctx.stroke();
+
+  // Header pill
+  drawRoundedRect(ctx, 290, 128, W - 580, 64, 32);
+  ctx.fillStyle = '#ff624c';
+  ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 30px Pretendard, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('KIDS LALA · 화순 직업체험', W / 2, 171);
+
+  // Date & Title
+  ctx.fillStyle = '#1e2630';
+  ctx.font = 'bold 62px Jua, Pretendard, sans-serif';
+  ctx.fillText(data.kidName ? `${data.kidName}의 키즈라라 기록` : '오늘의 키즈라라 기록', W / 2, 275);
+
+  ctx.fillStyle = '#2573c7';
+  ctx.font = 'bold 38px Pretendard, sans-serif';
+  ctx.fillText(`📅 ${data.date}  ·  총 ${data.items.length}개 완주!`, W / 2, 338);
+
+  // Highlight bar
+  drawRoundedRect(ctx, 130, 382, W - 260, 108, 28);
+  ctx.fillStyle = '#eef8f4';
+  ctx.fill();
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = '#169a76';
+  ctx.stroke();
+  ctx.fillStyle = '#0f6850';
+  ctx.font = 'bold 34px Pretendard, sans-serif';
+  ctx.fillText(`남은 라라페이 💰 ${data.balance}라라   |   누적 방문 ${Math.max(1, state.history.length)}회`, W / 2, 449);
+
+  // Completed items grid (up to 10 shown neatly)
+  const items = data.items.slice(0, 10);
+  if (!items.length) {
+    ctx.fillStyle = '#7a8a9c';
+    ctx.font = 'bold 36px Pretendard, sans-serif';
+    ctx.fillText('플랜에서 체험을 선택하면', W / 2, 700);
+    ctx.fillText('여기에 예쁜 인증 카드가 완성돼요!', W / 2, 760);
+  } else {
+    const startY = 536;
+    const cols = 2;
+    const cardW = 390;
+    const cardH = 98;
+    const gapX = 32;
+    const gapY = 22;
+    items.forEach((it, idx) => {
+      const col = idx % cols;
+      const row = Math.floor(idx / cols);
+      const x = 134 + col * (cardW + gapX);
+      const y = startY + row * (cardH + gapY);
+      drawRoundedRect(ctx, x, y, cardW, cardH, 22);
+      ctx.fillStyle = '#f5f9ff';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#bdd3ea';
+      ctx.stroke();
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#1e2630';
+      ctx.font = 'bold 31px Pretendard, sans-serif';
+      ctx.fillText(`${it.icon || '🎯'} ${it.name}`, x + 22, y + 48);
+      ctx.fillStyle = '#55687d';
+      ctx.font = 'bold 23px Pretendard, sans-serif';
+      const tm = it.end ? `${it.start}~${it.end}` : it.start;
+      ctx.fillText(`${tm}  ${'★'.repeat(it.pop || 3)}`, x + 24, y + 80);
+    });
+    ctx.textAlign = 'center';
+  }
+
+  // Memo box
+  if (data.memo) {
+    drawRoundedRect(ctx, 130, 1086, W - 260, 74, 20);
+    ctx.fillStyle = '#fff8dc';
+    ctx.fill();
+    ctx.fillStyle = '#704900';
+    ctx.font = 'bold 30px Pretendard, sans-serif';
+    ctx.fillText(`“${data.memo}”`, W / 2, 1134);
+  }
+
+  // Footer hashtags
+  ctx.fillStyle = '#4e6176';
+  ctx.font = 'bold 28px Pretendard, sans-serif';
+  ctx.fillText('#키즈라라 #화순키즈라라 #직업체험 #아이와가볼만한곳', W / 2, 1218);
+}
+
+function downloadInstaCard() {
+  drawInstaCard();
+  const canvas = document.getElementById('insta-canvas');
+  if (!canvas) return;
+  const data = getActiveInstaData();
+  const a = document.createElement('a');
+  a.href = canvas.toDataURL('image/png');
+  a.download = `kidslala_${data.date || 'today'}.png`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  showToast('인스타 인증 카드 이미지 저장/공유창을 열었어요!');
+}
+
+function updateInstaTagsText() {
+  const box = document.getElementById('insta-tags-box');
+  if (!box) return;
+  const data = getActiveInstaData();
+  const names = data.items.slice(0, 6).map(x => x.name).join(', ');
+  box.value = `오늘 키즈라라에서 ${data.items.length}개 체험 완주! (${names || '즐거운 직업체험'}) #키즈라라 #화순키즈라라 #어린이직업체험관 #화순아이와가볼만한곳 #주말나들이`;
+}
+
+function renderRecords() {
+  const items = getTodayCombinedItems();
+  const totEl = document.getElementById('rec-total-cnt');
+  if (totEl) totEl.textContent = `${items.length}개`;
+  const balEl = document.getElementById('rec-balance-val');
+  if (balEl) balEl.textContent = `${state.balance}라라`;
+  const hCntEl = document.getElementById('rec-hist-cnt');
+  if (hCntEl) hCntEl.textContent = `${state.history.length}회`;
+
+  const todayWrap = document.getElementById('rec-today-list');
+  if (todayWrap) {
+    if (!items.length) {
+      todayWrap.innerHTML = `<div class="empty-state" style="padding:12px;">아직 오늘 선택한 체험이 없어요.<br><strong>플랜</strong> 탭에서 체험을 선택하면 여기에 전부 모여요!</div>`;
+    } else {
+      todayWrap.innerHTML = items.map((it, i) => `
+        <div class="rec-item-row">
+          <div><strong>${i + 1}. ${it.icon} ${it.name}</strong> ${renderPopStars(it.pop)}</div>
+          <span class="badge b-gap">${it.end ? `${it.start}~${it.end}` : it.start}</span>
+        </div>
+      `).join('');
+    }
+  }
+
+  const histWrap = document.getElementById('rec-history-list');
+  if (histWrap) {
+    if (!state.history.length) {
+      histWrap.innerHTML = `<div class="empty-state" style="padding:12px;">아직 저장된 지난 방문 기록이 없어요.<br>위에서 <strong>오늘 방문 기록 저장하기</strong>를 눌러 계속 쌓아 보세요!</div>`;
+    } else {
+      histWrap.innerHTML = state.history.map(r => `
+        <div class="hist-card">
+          <div class="hist-head">
+            <div>
+              <strong style="font-family:var(--font-title); font-size:16px;">📅 ${r.date}${r.kidName ? ` · ${r.kidName}` : ''}</strong>
+              <span class="badge b-earn" style="margin-left:4px;">총 ${r.items.length}개</span>
+            </div>
+            <span style="font-size:11px; color:var(--muted);">💰 ${r.balance}라라 남음</span>
+          </div>
+          ${r.memo ? `<div style="font-size:12.5px; color:#544300; background:#fff7d6; padding:5px 8px; border-radius:9px; margin-bottom:5px;">“${r.memo}”</div>` : ''}
+          <div class="hist-chips">
+            ${r.items.map(it => `<span class="hist-chip">${it.icon || '🎯'} ${it.name}${it.end ? ` (${it.start})` : ''}</span>`).join('')}
+          </div>
+          <div style="display:flex; gap:6px; justify-content:flex-end;">
+            <button class="pill-btn primary" type="button" onclick="previewInstaFor('${r.id}')" style="background:#e1306c; border-color:#e1306c;">📸 인스타 카드</button>
+            <button class="pill-btn danger" type="button" onclick="deleteHistoryRecord('${r.id}')">삭제</button>
+          </div>
+        </div>
+      `).join('');
+    }
+  }
+
+  drawInstaCard();
+  updateInstaTagsText();
+}
+
+function renderAll() {
+  renderHeader();
+  renderPlanner();
+  renderCourses();
+  renderRecords();
+  renderTimetable();
+  renderGuide();
+  renderInfo();
+}
+
+renderAll();
+renderDemoFrame();
+</script>
+</body>
+</html>
